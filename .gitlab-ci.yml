@@ -474,10 +474,9 @@ pages:
   script:
     - echo "📚 Building Hugo documentation..."
     - |
-      PAGES_TOKEN="${GITLAB_API_KEY:-${GITLAB_TOKEN:-}}"
       test -n "$PAGES_TOKEN" || { echo "A GitLab API token is required to enforce Pages access."; exit 1; }
       curl --fail-with-body --request PUT \
-        --header "PRIVATE-TOKEN: ${PAGES_TOKEN}" \
+        --header "PRIVATE-TOKEN: ${GITLAB_API_KEY}" \
         --data-urlencode "pages_access_level=${PAGES_ACCESS_LEVEL}" \
         "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}"
     - npm ci
