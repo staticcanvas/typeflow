@@ -13,7 +13,6 @@ variables:
   NPM_CONFIG_PRODUCTION: 'false'
   NPM_CONFIG_AUDIT: 'false'
   NPM_CONFIG_PREFER_OFFLINE: 'true'
-  PAGES_ACCESS_LEVEL: 'public'
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
@@ -473,12 +472,6 @@ pages:
     - when: never
   script:
     - echo "📚 Building Hugo documentation..."
-    - |
-      test -n "$PAGES_TOKEN" || { echo "A GitLab API token is required to enforce Pages access."; exit 1; }
-      curl --fail-with-body --request PUT \
-        --header "PRIVATE-TOKEN: ${GITLAB_API_KEY}" \
-        --data-urlencode "pages_access_level=${PAGES_ACCESS_LEVEL}" \
-        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}"
     - npm ci
     - pwsh ./tools/Get-ReleaseDownloads.ps1 -ProjectId "$CI_PROJECT_ID" -PackageName "$CI_PROJECT_NAME" -ProjectName "$CI_PROJECT_NAME" -Namespace "$CI_PROJECT_NAMESPACE" -ApiUrl "$CI_API_V4_URL" -ApiToken "$CI_JOB_TOKEN" -OutputPath docs/data/releases.json
     - mkdir -p docs/static/data
