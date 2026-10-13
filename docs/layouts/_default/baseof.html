@@ -1,7 +1,8 @@
 {{ $version := site.Data.package.version | default site.Params.version }}
-{{ $runtimeVersion := printf "%s%s%s%s%s%s" (readFile "static/assets/docs.js") (readFile "static/assets/lume-init.js") (readFile "static/webutil/libs/typeflow.esm.js") (readFile "static/webutil/libs/typeflow-metrics.esm.js") (readFile "static/webutil/libs/typeflow-debug.esm.js") (readFile "static/webutil/libs/typeflow-caret.esm.js") | md5 }}
+{{ $runtimeVersion := printf "%s%s%s%s%s%s%s%s%s" (readFile "static/assets/docs.js") (readFile "static/assets/lume-init.js") (readFile "static/webutil/libs/typeflow.esm.js") (readFile "static/webutil/libs/typeflow-metrics.esm.js") (readFile "static/webutil/libs/typeflow-debug.esm.js") (readFile "static/webutil/libs/typeflow-caret.esm.js") (readFile "static/webutil/libs/hawk/hawk.mjs") (readFile "static/webutil/libs/hawk/hawk-theme-typeflow.mjs") (readFile "static/webutil/libs/hawk/hawk-animation-typeflow.mjs") | md5 }}
 {{ $typeflowStyleVersion := readFile "static/assets/typeflow.css" | md5 }}
 {{ $docsStyleVersion := readFile "static/assets/docs.css" | md5 }}
+{{ $hawkStyleVersion := printf "%s%s" (readFile "static/webutil/libs/hawk/hawk.css") (readFile "static/webutil/libs/hawk/hawk-theme-typeflow.css") | md5 }}
 <!doctype html>
 <html lang="{{ site.Language.Lang | default "en" }}" data-theme="dark">
   <head>
@@ -543,6 +544,9 @@
     {{/* Lume tooltip engine stylesheet, pinned to the released jsDelivr asset. */}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.37.1/src/lume.css" integrity="sha384-ghKGicwwIk4X+GrRwmPhx/kOmT+8tj8vKQ6s03hOVvpgiMG9hv/ijac3l1iIE41V" crossorigin="anonymous">
 
+    {{/* Hawk structure/theme load before docs.css so the local token adapter wins the cascade. */}}
+    <link rel="stylesheet" href="{{ "webutil/libs/hawk/hawk.css" | relURL }}?v={{ $hawkStyleVersion }}">
+    <link rel="stylesheet" href="{{ "webutil/libs/hawk/hawk-theme-typeflow.css" | relURL }}?v={{ $hawkStyleVersion }}">
     {{/* preload the local CSS at top priority */}}
     <link rel="preload" href="{{ "assets/typeflow.css" | relURL }}?v={{ $typeflowStyleVersion }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="{{ "assets/docs.css"     | relURL }}?v={{ $docsStyleVersion }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -558,6 +562,12 @@
       <link rel="stylesheet" href="{{ "assets/playground.css" | relURL }}?v={{ $version }}">
       {{ end }}
     </noscript>
+
+    {{/* Hawk's Typeflow adapter resolves this bare import to the same URL used by docs.js.
+         The browser module registry therefore creates one shared Typeflow runtime. */}}
+    <script type="importmap">
+      { "imports": { "@staticcanvas/typeflow": "{{ "webutil/libs/typeflow.esm.js" | relURL }}?v={{ $runtimeVersion }}" } }
+    </script>
 
     {{/* Google Fonts — deferred, font-display:swap prevents FOIT */}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -595,7 +605,7 @@
 
     {{ block "head" . }}{{ end }}
   </head>
-  <body data-package-version="{{ $version }}" data-search-index="{{ "index.json" | relURL }}?v={{ $version }}">
+  <body data-package-version="{{ $version }}" data-search-index="{{ "pagefind/" | relURL }}">
 
     {{/* ── Site Header ──────────────────────────────────────────── */}}
     <header class="site-header" data-pagefind-ignore>
@@ -629,6 +639,7 @@
     {{ if or .IsHome .Params.fullWidth }}
     <div class="shell" style="flex:1; padding-block: clamp(1rem, 0.75rem + 1vw, 2rem);">
       <main id="main-content" class="main-content" style="padding-left:0; padding-bottom: 0;" data-pagefind-body>
+        {{ partial "pagefind-frontmatter.html" . }}
         {{ block "main" . }}{{ end }}
         {{ partial "page-end.html" . }}
       </main>
@@ -659,6 +670,7 @@
 
       {{/* Main content + TOC (rendered by child templates) */}}
       <main id="main-content" class="main-content" data-pagefind-body>
+        {{ partial "pagefind-frontmatter.html" . }}
         {{ block "main" . }}{{ end }}
         {{ partial "page-end.html" . }}
       </main>
@@ -697,60 +709,37 @@
       </div>
     </footer>
 
-    {{/* ── Two-Column Search Dialog Popup ────────────────────────── */}}
-    <div id="typeflow-search-modal" class="search-modal" role="dialog" aria-modal="true" aria-label="Documentation Search" hidden>
-      <div class="search-modal-backdrop" data-search-close tabindex="-1"></div>
-      <div class="search-modal-dialog">
-        <div class="search-modal-header">
-          <span class="search-modal-header-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          </span>
-          <input
-            id="search-modal-input"
-            class="search-modal-input"
-            type="search"
-            placeholder="Search docs, section anchors, APIs, and guides..."
-            autocomplete="off"
-            spellcheck="false"
-            aria-autocomplete="list"
-            aria-controls="search-results-list"
-          >
-          <button class="search-modal-esc" type="button" data-search-close aria-label="Close search dialog">
-            <kbd>ESC</kbd>
-          </button>
-        </div>
-
-        <div class="search-modal-filters" id="search-modal-filters" role="tablist" aria-label="Filter by category">
-          <button class="search-filter-pill active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
-          <button class="search-filter-pill" type="button" data-filter="Guides" role="tab" aria-selected="false">Guides</button>
-          <button class="search-filter-pill" type="button" data-filter="Reference" role="tab" aria-selected="false">Reference</button>
-          <button class="search-filter-pill" type="button" data-filter="Tools" role="tab" aria-selected="false">Tools</button>
-          <button class="search-filter-pill" type="button" data-filter="Extensions" role="tab" aria-selected="false">Extensions</button>
-        </div>
-
-        <div class="search-modal-body">
-          {{/* Left Column: Results List */}}
-          <div class="search-results-pane" id="search-results-list" role="listbox" aria-label="Matching search results"></div>
-
-          {{/* Right Column: Live Result Preview */}}
-          <aside class="search-preview-pane" id="search-preview-pane" aria-live="polite" aria-label="Result Preview">
-            <div class="search-preview-empty">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <p>Select a result to inspect live section details and jump directly</p>
-            </div>
-          </aside>
-        </div>
-
-        <div class="search-modal-footer">
-          <div class="search-modal-hints">
-            <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
-            <span><kbd>↵</kbd> Select</span>
-            <span><kbd>ESC</kbd> Close</span>
-          </div>
-          <div class="search-modal-counter" id="search-modal-counter">Type to search</div>
-        </div>
-      </div>
-    </div>
+    {{/* Preserve an early click/shortcut while the ESM graph is still loading. docs.js
+         disposes these listeners as soon as Hawk mounts and replays the pending intent. */}}
+    <script>
+      (() => {
+        const intent = { requested: false };
+        const onClick = (event) => {
+          if (!event.target.closest('[data-search-trigger]')) return;
+          event.preventDefault();
+          intent.requested = true;
+        };
+        const onKeydown = (event) => {
+          const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            intent.requested = !intent.requested;
+          } else if (event.key === '/' && !isTyping) {
+            event.preventDefault();
+            intent.requested = true;
+          } else if (event.key === 'Escape') {
+            intent.requested = false;
+          }
+        };
+        document.addEventListener('click', onClick, true);
+        document.addEventListener('keydown', onKeydown, true);
+        intent.dispose = () => {
+          document.removeEventListener('click', onClick, true);
+          document.removeEventListener('keydown', onKeydown, true);
+        };
+        window.__typeflowSearchIntent = intent;
+      })();
+    </script>
 
     <script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.37.1/dist/lume.js" integrity="sha384-gRSt7CLnYU4bR6/dNQyEGXjCIgNC+ODnY+G3Rvjl3nmq++zAI7UUy7EewXJT5LBk" crossorigin="anonymous"></script>
     <script src="{{ "assets/lume-init.js" | relURL }}?v={{ $runtimeVersion }}"></script>

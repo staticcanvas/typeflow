@@ -1,0 +1,85 @@
+/*!
+ * hawk-theme-typeflow.css — default theme, ported from typeflow's docs site tokens
+ * (docs/static/assets/docs.css:23-81). Scoped under [data-hawk-theme="typeflow"] so multiple
+ * themes can coexist in the same page without clobbering each other.
+ *
+ * Two bugs from the original are fixed here rather than reproduced:
+ *  1. --hawk-text-secondary now has a real dark-mode default. In docs.css, --tf-text-secondary
+ *     was only ever defined under [data-theme="light"] — in dark mode it silently fell back to
+ *     inherited color everywhere it was used (search result descriptions, preview content).
+ *  2. Brand accent colors are read from tokens everywhere. docs.css hardcoded #ff6b2b/#38bdf8
+ *     (and their light equivalents) directly in several .search-* rules instead of using
+ *     --tf-accent-orange/--tf-accent, so a theme swap there couldn't fully recolor the UI. Here
+ *     hawk.css only ever reads --hawk-accent/--hawk-accent-alt, so this file is the single
+ *     source of truth for color.
+ */
+
+[data-hawk-theme='typeflow'] {
+  --hawk-bg-canvas: #36454f;
+  --hawk-bg-surface: #2f3c45;
+  --hawk-bg-surface-elevated: #43545f;
+  --hawk-border-subtle: #4a5c67;
+  --hawk-border-default: #5a6c77;
+  --hawk-border-strong: #73858f;
+  --hawk-text-primary: #f4f8f7;
+  --hawk-text-secondary: #d0dcda;
+  --hawk-text-muted: #a6b7b4;
+  --hawk-accent: #20e3b2;
+  --hawk-accent-dim: rgba(32, 227, 178, 0.1);
+  --hawk-accent-glow: rgba(32, 227, 178, 0.2);
+  --hawk-accent-alt: #29ffc6;
+  --hawk-accent-alt-dim: rgba(41, 255, 198, 0.1);
+  --hawk-accent-alt-glow: rgba(41, 255, 198, 0.18);
+  --hawk-backdrop: rgba(26, 34, 39, 0.82);
+  --hawk-preview-bg: rgba(47, 60, 69, 0.78);
+  --hawk-shadow: 0 24px 64px rgba(10, 16, 19, 0.48), 0 0 0 1px var(--hawk-accent-dim);
+  --hawk-radius: 14px;
+}
+
+[data-hawk-theme='typeflow'][data-theme='light'],
+[data-theme='light'] [data-hawk-theme='typeflow'],
+[data-darkreader-scheme='dimmed'] [data-hawk-theme='typeflow'] {
+  --hawk-bg-canvas: #f5faf8;
+  --hawk-bg-surface: #ffffff;
+  --hawk-bg-surface-elevated: #e9f4f0;
+  --hawk-border-subtle: #dbe9e4;
+  --hawk-border-default: #c5dad3;
+  --hawk-border-strong: #8fb3a8;
+  --hawk-text-primary: #10211c;
+  --hawk-text-secondary: #45645b;
+  --hawk-text-muted: #6d8b82;
+  --hawk-accent: #008f6c;
+  --hawk-accent-dim: rgba(0, 143, 108, 0.09);
+  --hawk-accent-glow: rgba(0, 143, 108, 0.16);
+  --hawk-accent-alt: #00a77b;
+  --hawk-accent-alt-dim: rgba(0, 167, 123, 0.09);
+  --hawk-accent-alt-glow: rgba(0, 167, 123, 0.16);
+  --hawk-backdrop: rgba(15, 23, 42, 0.35);
+  --hawk-preview-bg: rgba(241, 245, 249, 0.75);
+  --hawk-shadow: 0 24px 64px rgba(15, 23, 42, 0.18), 0 0 0 1px var(--hawk-accent-dim);
+}
+
+/* Follow the OS only when the host has not declared a theme. Explicit host state remains the
+   source of truth, while the Dark Reader marker exclusion prevents competing conversions. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]):not([data-darkreader-scheme]) [data-hawk-theme='typeflow'] {
+    --hawk-bg-canvas: #f5faf8;
+    --hawk-bg-surface: #ffffff;
+    --hawk-bg-surface-elevated: #e9f4f0;
+    --hawk-border-subtle: #dbe9e4;
+    --hawk-border-default: #c5dad3;
+    --hawk-border-strong: #8fb3a8;
+    --hawk-text-primary: #10211c;
+    --hawk-text-secondary: #45645b;
+    --hawk-text-muted: #6d8b82;
+    --hawk-accent: #008f6c;
+    --hawk-accent-dim: rgba(0, 143, 108, 0.09);
+    --hawk-accent-glow: rgba(0, 143, 108, 0.16);
+    --hawk-accent-alt: #00a77b;
+    --hawk-accent-alt-dim: rgba(0, 167, 123, 0.09);
+    --hawk-accent-alt-glow: rgba(0, 167, 123, 0.16);
+    --hawk-backdrop: rgba(15, 23, 42, 0.35);
+    --hawk-preview-bg: rgba(241, 245, 249, 0.75);
+    --hawk-shadow: 0 24px 64px rgba(15, 23, 42, 0.18), 0 0 0 1px var(--hawk-accent-dim);
+  }
+}

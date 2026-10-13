@@ -25,7 +25,7 @@ disableKinds = ['taxonomy', 'term']
     tabWidth = 2
 
 [outputs]
-  home = ['HTML', 'JSON', 'Markdown', 'LLMS', 'LLMSFULL']
+  home = ['HTML', 'Markdown', 'LLMS', 'LLMSFULL']
   page = ['HTML', 'Markdown']
   section = ['HTML', 'Markdown']
 

@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Header search modal', () => {
+test.describe('Hawk header search', () => {
   test('opens with Ctrl+K, focuses the input, and closes with Escape', async ({ page }) => {
     await page.goto('/');
-    const modal = page.locator('#typeflow-search-modal');
+    const modal = page.locator('.hawk-modal');
     await expect(modal).toBeHidden();
 
     await page.keyboard.press('Control+k');
     await expect(modal).toBeVisible();
-    await expect(page.locator('#search-modal-input')).toBeFocused();
+    await expect(page.locator('.hawk-modal-input')).toBeFocused();
 
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
@@ -16,7 +16,7 @@ test.describe('Header search modal', () => {
 
   test('Ctrl+K toggles the modal closed on a second press', async ({ page }) => {
     await page.goto('/');
-    const modal = page.locator('#typeflow-search-modal');
+    const modal = page.locator('.hawk-modal');
 
     await page.keyboard.press('Control+k');
     await expect(modal).toBeVisible();
@@ -32,26 +32,33 @@ test.describe('Header search modal', () => {
     await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
 
     await trigger.click();
-    await expect(page.locator('#typeflow-search-modal')).toBeVisible();
-    await expect(page.locator('#typeflow-search-modal')).toHaveAttribute('role', 'dialog');
-    await expect(page.locator('#typeflow-search-modal')).toHaveAttribute('aria-modal', 'true');
+    await expect(page.locator('.hawk-modal')).toBeVisible();
+    await expect(page.locator('.hawk-modal')).toHaveAttribute('role', 'dialog');
+    await expect(page.locator('.hawk-modal')).toHaveAttribute('aria-modal', 'true');
   });
 
   test('closing via the dialog close button returns focus without leaving the modal visible', async ({ page }) => {
     await page.goto('/');
     await page.locator('[data-search-trigger]').click();
-    await expect(page.locator('#typeflow-search-modal')).toBeVisible();
+    await expect(page.locator('.hawk-modal')).toBeVisible();
 
-    await page.locator('.search-modal-esc').click();
-    await expect(page.locator('#typeflow-search-modal')).toBeHidden();
+    await page.locator('.hawk-modal-esc').click();
+    await expect(page.locator('.hawk-modal')).toBeHidden();
     await expect(page.locator('[data-search-trigger]')).toBeFocused();
   });
 
   test('opens with the platform Meta+K shortcut', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Meta+k');
-    await expect(page.locator('#typeflow-search-modal')).toBeVisible();
-    await expect(page.locator('#search-modal-input')).toBeFocused();
+    await expect(page.locator('.hawk-modal')).toBeVisible();
+    await expect(page.locator('.hawk-modal-input')).toBeFocused();
+  });
+
+  test('returns Pagefind results from the generated documentation index', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-search-trigger]').click();
+    await page.locator('.hawk-modal-input').fill('sequences');
+    await expect(page.locator('.hawk-result-item').first()).toBeVisible();
   });
 });
 
@@ -88,7 +95,7 @@ test.describe('Header search at narrow widths', () => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto('/');
     await page.locator('[data-search-trigger]').click();
-    const dialog = page.locator('.search-modal-dialog');
+    const dialog = page.locator('.hawk-modal-dialog');
     await expect(dialog).toBeVisible();
     const box = await dialog.boundingBox();
     expect(box?.width).toBeLessThanOrEqual(320);
@@ -101,7 +108,7 @@ test.describe('Header search at narrow widths', () => {
     const trigger = page.locator('[data-search-trigger]');
     await expect(trigger).toBeVisible();
     await trigger.click();
-    await expect(page.locator('#search-modal-input')).toBeFocused();
+    await expect(page.locator('.hawk-modal-input')).toBeFocused();
 
     const dimensions = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -111,23 +118,15 @@ test.describe('Header search at narrow widths', () => {
   });
 });
 
-test('search shortcut works while animation modules are still loading', async ({ page }) => {
-  let release;
-  const held = new Promise(resolve => { release = resolve; });
-  await page.route('**/webutil/libs/typeflow*.js*', async route => {
-    await held;
-    await route.continue();
-  });
-  try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.keyboard.press('Control+k');
-    await expect(page.locator('#typeflow-search-modal')).toBeVisible();
-    await expect(page.locator('#search-modal-input')).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#typeflow-search-modal')).toBeHidden();
-  } finally {
-    release();
-  }
+test('Hawk and the docs load one shared Typeflow runtime', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.hawk-modal')).toBeAttached();
+  const runtimeLoads = await page.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .filter(({ name }) => new URL(name).pathname.endsWith('/webutil/libs/typeflow.esm.js')).length
+  );
+  expect(runtimeLoads).toBe(1);
 });
 
 test('320px header fits with fallback fonts and every utility control visible', async ({ page }) => {

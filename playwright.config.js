@@ -25,7 +25,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `hugo --source docs --baseURL=${BASE_URL} --gc && python3 -m http.server ${PORT} --bind 127.0.0.1 --directory public`,
+    command: `hugo --source docs --baseURL=${BASE_URL} --gc && pagefind --site public && python3 -m http.server ${PORT} --bind 127.0.0.1 --directory public`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

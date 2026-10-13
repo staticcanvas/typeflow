@@ -26,6 +26,18 @@ function stageWebUtilityAssets() {
       if (existsSync(resolve(bundleDist))) {
         cpSync(resolve(bundleDist), destination, { recursive: true });
       }
+      const hawkDestination = resolve(destination, 'hawk');
+      mkdirSync(hawkDestination, { recursive: true });
+      const hawkAssets = [
+        ['dist/hawk.mjs', 'hawk.mjs'],
+        ['dist/hawk-theme-typeflow.mjs', 'hawk-theme-typeflow.mjs'],
+        ['dist/hawk-animation-typeflow.mjs', 'hawk-animation-typeflow.mjs'],
+        ['src/hawk.css', 'hawk.css'],
+        ['src/hawk-theme-typeflow.css', 'hawk-theme-typeflow.css'],
+      ];
+      for (const [source, name] of hawkAssets) {
+        cpSync(resolve('node_modules/@staticcanvas/hawk', source), resolve(hawkDestination, name));
+      }
       const brandingDestination = resolve('docs/static/webutil/assets/branding');
       mkdirSync(brandingDestination, { recursive: true });
       if (existsSync(resolve(`branding/${packageName}-logo.svg`))) {
