@@ -5,11 +5,11 @@
     "namespace": "staticcanvas",
     "path": "staticcanvas/typeflow",
     "artifactPath": "staticcanvas/typeflow",
-    "defaultBranch": "develop",
+    "defaultBranch": "main",
     "npmPackage": "@staticcanvas/typeflow",
     "jsrPackage": "@staticcanvas/typeflow",
-    "bannerUrl": "https://r2os.staticcanvas.me/logos/typeflow/dist/webp/typeflow-logo-64x64.webp",
-    "documentationUrl": "https://staticcanvas.gitlab.io/typeflow"
+    "bannerUrl": "https://bucket.s3.silvercottage.dev/logos/typeflow/dist/webp/typeflow-logo-64x64.webp",
+    "documentationUrl": "https://staticcanvas.github.io/typeflow"
   },
   "readmeHeader": {
     "alignment": "left",
@@ -125,7 +125,7 @@
       {
         "name": "ci",
         "description": "pipeline configuration and quality gates",
-        "paths": [".gitlab-ci.yml", "ci-failures.md"]
+        "paths": [".github/workflows/*.yml", ".github/actions/**", ".github/CI.md"]
       },
       { "name": "none", "description": "omit the commit scope", "paths": ["**"] }
     ],

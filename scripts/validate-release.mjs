@@ -14,25 +14,53 @@ const packageRoot = resolve(projectRoot, process.argv[2] || `dist/${packageName}
 const archiveRoot = resolve(projectRoot, process.argv[3] || 'dist/release-artifacts');
 const bundleRoot = join(packageRoot, 'dist');
 
-const requiredBundles = [
-  `${packageName}.js`,
-  `${packageName}.min.js`,
-  `${packageName}.cjs`,
-  `${packageName}.mjs`,
-  `${packageName}.esm.js`,
+const packageJson = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8'));
+const { name, version } = packageJson;
+const lockfile = JSON.parse(readFileSync(join(projectRoot, 'package-lock.json'), 'utf8'));
+const stagedPackage = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
+
+function readJsrManifest(directory) {
+  return JSON.parse(
+    readFileSync(join(directory, 'jsr.jsonc'), 'utf8')
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace(/,\s*([}\]])/g, '$1')
+  );
+}
+
+const jsrConfig = readJsrManifest(projectRoot);
+const stagedJsr = readJsrManifest(packageRoot);
+for (const [label, manifest] of [
+  ['npm lockfile', lockfile],
+  ['npm lockfile root', lockfile.packages['']],
+  ['staged npm package', stagedPackage],
+  ['JSR manifest', jsrConfig],
+  ['staged JSR manifest', stagedJsr],
+]) {
+  if (manifest?.name !== name || manifest.version !== version) {
+    throw new Error(`${label} must match ${name}@${version}.`);
+  }
+}
+
+const expectedExports = [
+  '.',
+  './metrics',
+  './debug',
+  './caret',
+  './webaudio',
+  './parallel',
+  './keystroke',
+  './extchars',
 ];
+const formats = ['js', 'min.js', 'cjs', 'mjs', 'esm.js', 'esm.min.js'];
+const requiredBundles = expectedExports.flatMap((entry) => {
+  const stem = entry === '.' ? packageName : `${packageName}-${entry.slice(2)}`;
+  return formats.flatMap((format) => [`${stem}.${format}`, `${stem}.${format}.map`]);
+});
 const files = existsSync(bundleRoot) ? readdirSync(bundleRoot) : [];
 const missingBundles = requiredBundles.filter((file) => !files.includes(file));
 const nestedArchives = files.filter((file) => file.endsWith('.zip') || file.endsWith('.tar.gz'));
 const archiveFiles = existsSync(archiveRoot) ? readdirSync(archiveRoot) : [];
-const expectedArchives = [
-  `${packageName}-${packageVersion()}.zip`,
-  `${packageName}-${packageVersion()}.tar.gz`,
-];
-
-function packageVersion() {
-  return JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8')).version;
-}
+const expectedArchives = [`${packageName}-${version}.zip`, `${packageName}-${version}.tar.gz`];
 
 if (missingBundles.length) {
   throw new Error(
@@ -53,34 +81,19 @@ if (missingArchives.length) {
   );
 }
 
-const packageJson = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8'));
-const jsrConfig = JSON.parse(
-  readFileSync(join(projectRoot, 'jsr.jsonc'), 'utf8')
-    .replace(/^\s*\/\/.*$/gm, '')
-    .replace(/,\s*([}\]])/g, '$1')
-);
-const expectedExports = [
-  '.',
-  './metrics',
-  './debug',
-  './caret',
-  './webaudio',
-  './parallel',
-  './keystroke',
-  './extchars',
-];
 for (const exportName of expectedExports) {
   const packageExport = packageJson.exports[exportName];
-  if (!packageExport?.types || !existsSync(resolve(projectRoot, packageExport.types))) {
+  if (!packageExport?.types || !existsSync(resolve(packageRoot, packageExport.types))) {
     throw new Error(`Package export ${exportName} requires an existing types condition.`);
   }
   if (
     !jsrConfig.exports[exportName] ||
-    !existsSync(resolve(projectRoot, jsrConfig.exports[exportName]))
+    stagedJsr.exports[exportName] !== jsrConfig.exports[exportName] ||
+    !existsSync(resolve(packageRoot, jsrConfig.exports[exportName]))
   ) {
     throw new Error(`JSR export ${exportName} requires an existing source target.`);
   }
-  const jsrSource = readFileSync(resolve(projectRoot, jsrConfig.exports[exportName]), 'utf8');
+  const jsrSource = readFileSync(resolve(packageRoot, jsrConfig.exports[exportName]), 'utf8');
   const typeDirective = `/* @ts-self-types="./${packageExport.types.split('/').pop()}" */`;
   if (!jsrSource.startsWith(typeDirective)) {
     throw new Error(`JSR export ${exportName} must reference its declaration with @ts-self-types.`);

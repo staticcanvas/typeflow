@@ -1,0 +1,23 @@
+{{ $categories := slice }}
+{{ with .Params.category }}
+  {{ if reflect.IsSlice . }}
+    {{ range . }}{{ $categories = $categories | append . }}{{ end }}
+  {{ else }}
+    {{ $categories = $categories | append . }}
+  {{ end }}
+{{ end }}
+{{ with .Params.categories }}
+  {{ if reflect.IsSlice . }}
+    {{ range . }}{{ $categories = $categories | append . }}{{ end }}
+  {{ else }}
+    {{ $categories = $categories | append . }}
+  {{ end }}
+{{ end }}
+{{ $categories = $categories | uniq }}
+{{ range $categories }}
+<span hidden data-pagefind-ignore data-pagefind-filter="category">{{ . }}</span>
+{{ end }}
+{{ with $categories }}
+<span hidden data-pagefind-ignore data-pagefind-meta="category">{{ delimit . ", " }}</span>
+{{ end }}
+<span hidden data-pagefind-ignore data-pagefind-meta="date" data-pagefind-sort="date">{{ .Lastmod.Format "2006-01-02" }}</span>

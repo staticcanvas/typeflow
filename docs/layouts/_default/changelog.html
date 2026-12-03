@@ -1,14 +1,12 @@
 {{ define "main" }}
 <div class="doc-page doc-page--no-toc">
-  <article class="doc-article">
-    <header class="doc-header">
-      {{ with .Params.eyebrow }}<span class="doc-eyebrow">{{ . }}</span>{{ end }}
-      <h1>{{ .Title }}</h1>
-      {{ with .Description }}<p class="doc-lead">{{ . }}</p>{{ end }}
-    </header>
+  <article class="doc-article" data-pagefind-body>
+    {{ partial "pagefind-frontmatter.html" . }}
+    {{ partial "document-heading.html" . }}
     <div class="doc-content">
       {{ partial "changelog-data.html" . }}
     </div>
+    {{ partial "page-end.html" . }}
   </article>
 </div>
 {{ end }}

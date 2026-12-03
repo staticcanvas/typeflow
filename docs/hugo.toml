@@ -1,4 +1,4 @@
-baseURL = 'https://staticcanvas.gitlab.io/typeflow/'
+baseURL = 'https://staticcanvas.github.io/typeflow/'
 locale = 'en-AU'
 title = 'TypeFlow documentation'
 publishDir = '../public'
@@ -10,8 +10,7 @@ disableKinds = ['taxonomy', 'term']
   version = '2.3.0'
   description = 'TypeFlow is a lightweight, interruptible, framework-agnostic typewriter animation library designed for modern web applications and static sites.'
   author = 'StaticCanvas'
-  repository = 'https://gitlab.com/staticcanvas/typeflow'
-  github = 'https://github.com/staticcanvas/typeflow'
+  repository = 'https://github.com/staticcanvas/typeflow'
   npm = 'https://www.npmjs.com/package/@staticcanvas/typeflow'
   jsr = 'https://jsr.io/@staticcanvas/typeflow'
 
@@ -25,7 +24,7 @@ disableKinds = ['taxonomy', 'term']
     tabWidth = 2
 
 [outputs]
-  home = ['HTML', 'JSON', 'Markdown', 'LLMS', 'LLMSFULL']
+  home = ['HTML', 'Markdown', 'LLMS', 'LLMSFULL']
   page = ['HTML', 'Markdown']
   section = ['HTML', 'Markdown']
 

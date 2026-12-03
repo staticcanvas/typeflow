@@ -1,0 +1,13 @@
+<header class="doc-header">
+  <nav class="breadcrumbs" aria-label="Breadcrumb" data-pagefind-ignore>
+    <ol>
+      <li><a href="{{ site.Home.RelPermalink }}">Docs</a></li>
+      {{ range .Ancestors.Reverse }}
+        {{ if not .IsHome }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+      {{ end }}
+      <li aria-current="page">{{ .LinkTitle }}</li>
+    </ol>
+  </nav>
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p class="doc-lead">{{ . }}</p>{{ end }}
+</header>

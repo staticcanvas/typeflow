@@ -118,3 +118,18 @@ test.describe('playground copy-ready code', () => {
     await expectValidModuleSnippet(page);
   });
 });
+
+test('offers a keyboard-operable table of contents on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/getting-started/');
+  const disclosure = page.locator('.toc-disclosure');
+  await expect(disclosure).toHaveJSProperty('open', false);
+  const summary = disclosure.locator('summary');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(disclosure).toHaveJSProperty('open', true);
+  await disclosure.getByRole('link', { name: 'Basic Usage' }).click();
+  await expect(disclosure).toHaveJSProperty('open', false);
+  await expect(page).toHaveURL(/#basic-usage$/);
+  await expect(page.locator('#basic-usage')).toBeInViewport();
+});

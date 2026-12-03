@@ -1,33 +1,30 @@
 {{ define "main" }}
-{{/*
-  single.html — Renders a documentation page with:
-    - doc-page grid (content | TOC)
-    - doc-header (eyebrow, h1, lead)
-    - doc-content (markdown body)
-    - doc-toc (sticky right rail, only when headings exist)
-*/}}
-<div class="doc-page{{ if or (eq (len .TableOfContents) 0) .Params.noToc }} doc-page--no-toc{{ end }}">
+{{ $hasToc := and (gt (len .TableOfContents) 0) (not .Params.noToc) }}
+<div class="doc-page doc-page--reading{{ if not $hasToc }} doc-page--no-toc{{ end }}">
+  {{ partial "document-heading.html" . }}
 
-  {{/* ── Left: article column ───────────────────────────────── */}}
-  <article class="doc-article">
-    <header class="doc-header">
-      {{ with .Params.eyebrow }}<span class="doc-eyebrow">{{ . }}</span>{{ end }}
-      <h1>{{ .Title }}</h1>
-      {{ with .Description }}<p class="doc-lead">{{ . }}</p>{{ end }}
-    </header>
-
-    <div class="doc-content">
-      {{ .Content }}
-    </div>
-  </article>
-
-  {{/* ── Right: sticky table of contents ───────────────────── */}}
-  {{ if and (gt (len .TableOfContents) 0) (not .Params.noToc) }}
-  <aside class="doc-toc" aria-label="On this page">
-    <span class="toc-title">On this page</span>
-    {{ .TableOfContents }}
-  </aside>
+  {{ if $hasToc }}
+    <aside class="doc-toc" aria-label="On this page" data-pagefind-ignore>
+      <details class="toc-disclosure" open>
+        <summary>On this page</summary>
+        <div class="toc-panel">
+          <p class="toc-title">On this page</p>
+          {{ .TableOfContents }}
+        </div>
+      </details>
+      <script>
+        if (matchMedia('(max-width: 1024px)').matches) {
+          document.currentScript.previousElementSibling.open = false;
+        }
+      </script>
+    </aside>
   {{ end }}
 
+  <article class="doc-article" data-pagefind-body>
+    {{ partial "pagefind-frontmatter.html" . }}
+    <span hidden data-pagefind-meta="title">{{ .Title }}</span>
+    <div class="doc-content">{{ .Content }}</div>
+    {{ partial "page-end.html" . }}
+  </article>
 </div>
 {{ end }}

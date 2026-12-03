@@ -22,8 +22,7 @@ const basePath = new URL(baseURLMatch[1]).pathname.replace(/\/$/, '');
 
 const publicDir = 'public';
 if (!existsSync(publicDir)) {
-  console.warn(`${publicDir} does not exist yet. Run the Hugo build first.`);
-  process.exit(0);
+  throw new Error(`${publicDir} does not exist yet. Run the Hugo build first.`);
 }
 
 if (!basePath) {
@@ -31,7 +30,7 @@ if (!basePath) {
   process.exit(0);
 }
 
-const hrefRe = /href="(\/[^"]*)"/g;
+const hrefRe = /\shref=(?:"(\/[^"]*)"|'(\/[^']*)'|(\/[^\s>"']*))/g;
 const errors = [];
 
 function walk(dir) {
@@ -44,7 +43,8 @@ function walk(dir) {
       const html = readFileSync(full, 'utf8');
       let match;
       while ((match = hrefRe.exec(html))) {
-        const href = match[1];
+        const href = match[1] ?? match[2] ?? match[3];
+        if (href.startsWith('//')) continue;
         if (href.startsWith(`${basePath}/`) || href === basePath) continue;
         errors.push(`${full}: href="${href}" is missing the "${basePath}" base path`);
       }

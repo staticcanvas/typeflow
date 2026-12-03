@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import copy from 'rollup-plugin-copy';
 import { resolve } from 'node:path';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import terser from '@rollup/plugin-terser';
 
 const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
@@ -25,6 +25,28 @@ function stageWebUtilityAssets() {
       mkdirSync(destination, { recursive: true });
       if (existsSync(resolve(bundleDist))) {
         cpSync(resolve(bundleDist), destination, { recursive: true });
+      }
+      const hawkDestination = resolve(destination, 'hawk');
+      mkdirSync(hawkDestination, { recursive: true });
+      const hawkAssets = [
+        ['dist/hawk.mjs', 'hawk.mjs'],
+        ['dist/hawk-theme-typeflow.mjs', 'hawk-theme-typeflow.mjs'],
+        ['dist/hawk-animation-typeflow.mjs', 'hawk-animation-typeflow.mjs'],
+        ['src/hawk.css', 'hawk.css'],
+        ['src/hawk-theme-typeflow.css', 'hawk-theme-typeflow.css'],
+      ];
+      for (const [source, name] of hawkAssets) {
+        const sourcePath = resolve('node_modules/@staticcanvas/hawk', source);
+        const destinationPath = resolve(hawkDestination, name);
+        if (name === 'hawk.mjs') {
+          const bundle = readFileSync(sourcePath, 'utf8').replaceAll(
+            'https://staticcanvas.gitlab.io/hawk',
+            'https://staticcanvas.github.io/hawk'
+          );
+          writeFileSync(destinationPath, bundle);
+        } else {
+          cpSync(sourcePath, destinationPath);
+        }
       }
       const brandingDestination = resolve('docs/static/webutil/assets/branding');
       mkdirSync(brandingDestination, { recursive: true });

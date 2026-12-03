@@ -1,0 +1,25 @@
+{{- with site.Data.releases.versions }}
+  {{- range . }}
+    <details{{ if eq .tag (index site.Data.releases.versions 0).tag }} open{{ end }}>
+      <summary>{{ .tag }}</summary>
+      <p><a href="{{ .release_url }}">View release notes on GitHub</a></p>
+      <ul>
+        {{- range where .assets "archive" true }}
+          <li><a href="{{ .url }}">{{ .name }}</a>{{ with .checksum }} <small>SHA-256 <code>{{ . }}</code></small>{{ end }}</li>
+        {{- end }}
+      </ul>
+      {{- with where .assets "archive" false }}
+        <details>
+          <summary>Bundles, source maps and metadata</summary>
+          <ul>
+            {{- range . }}
+              <li><a href="{{ .url }}">{{ .name }}</a>{{ with .checksum }} <small>SHA-256 <code>{{ . }}</code></small>{{ end }}</li>
+            {{- end }}
+          </ul>
+        </details>
+      {{- end }}
+    </details>
+  {{- end }}
+{{- else }}
+  <p>Browse <a href="{{ site.Params.repository }}/releases">TypeFlow releases on GitHub</a> for download links and release notes.</p>
+{{- end -}}

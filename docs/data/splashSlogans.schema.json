@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://staticcanvas.gitlab.io/typeflow/schemas/splash-slogans.schema.json",
+  "$id": "https://staticcanvas.github.io/typeflow/schemas/splash-slogans.schema.json",
   "title": "TypeFlow documentation splash slogans",
   "description": "Animation records consumed by the documentation splash sequence.",
   "type": "array",

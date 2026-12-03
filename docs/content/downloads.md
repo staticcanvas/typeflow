@@ -17,17 +17,16 @@ keywords:
 
 ## Release Packages
 
-TypeFlow distribution bundles are available on NPM, JSR, and GitLab Generic Package Registry.
+TypeFlow distribution bundles are available on NPM, JSR, and GitHub Releases.
 
 ### Distribution Archives
 
-- [typeflow-v0.20.0.tar.gz](https://gitlab.com/staticcanvas/typeflow/-/packages)
-- [typeflow-v0.20.0.zip](https://gitlab.com/staticcanvas/typeflow/-/packages)
+{{< release-downloads >}}
 
 ### CDN Direct Links
 
-- **ESM Bundle**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow@0.20.0/dist/typeflow.esm.js`
-- **ESM Minified**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow@0.20.0/dist/typeflow.esm.min.js`
-- **UMD Browser**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow@0.20.0/dist/typeflow.js`
-- **UMD Minified**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow@0.20.0/dist/typeflow.min.js`
-- **CommonJS**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow@0.20.0/dist/typeflow.cjs`
+- **ESM Bundle**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow/dist/typeflow.esm.js`
+- **ESM Minified**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow/dist/typeflow.esm.min.js`
+- **UMD Browser**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow/dist/typeflow.js`
+- **UMD Minified**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow/dist/typeflow.min.js`
+- **CommonJS**: `https://cdn.jsdelivr.net/npm/@staticcanvas/typeflow/dist/typeflow.cjs`

@@ -7,7 +7,7 @@
  *  - Code tab widget switching
  *  - Live hero typewriter demonstration
  *  - Interactive playground workbench
- *  - Client-side JSON search
+ *  - Hawk/Pagefind documentation search
  *  - TOC active section highlighting via IntersectionObserver
  *  - Mobile sidebar open/close
  *
@@ -230,29 +230,32 @@ initMermaid();
 const menuToggleBtn = document.querySelector('[data-menu-toggle]');
 const sidebar = document.getElementById('site-sidebar');
 if (menuToggleBtn && sidebar) {
+  const mobileLayout = window.matchMedia('(max-width: 768px)');
+  const setMenuOpen = (open, { restoreFocus = false } = {}) => {
+    sidebar.classList.toggle('is-open', open);
+    menuToggleBtn.setAttribute('aria-expanded', String(open));
+    menuToggleBtn.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) sidebar.querySelector('[aria-current="page"], .sidebar-link')?.focus();
+    if (restoreFocus) menuToggleBtn.focus();
+  };
   menuToggleBtn.addEventListener('click', () => {
-    const isOpen = sidebar.classList.toggle('is-open');
-    menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
-    document.body.style.overflow = isOpen ? 'hidden' : '';
+    const open = !sidebar.classList.contains('is-open');
+    setMenuOpen(open, { restoreFocus: !open });
   });
-
-  // Close on link activation within the sidebar
-  sidebar.querySelectorAll('.sidebar-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      sidebar.classList.remove('is-open');
-      menuToggleBtn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-    });
+  sidebar.addEventListener('click', (event) => {
+    if (mobileLayout.matches && event.target.closest('.sidebar-link')) setMenuOpen(false);
   });
-
-  // Close when clicking the page backdrop
-  document.addEventListener('click', (e) => {
-    if (sidebar.classList.contains('is-open') && !e.target.closest('#site-sidebar') && !e.target.closest('[data-menu-toggle]')) {
-      sidebar.classList.remove('is-open');
-      menuToggleBtn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
+  document.addEventListener('click', (event) => {
+    if (!sidebar.classList.contains('is-open')) return;
+    if (!event.target.closest('#site-sidebar, [data-menu-toggle]')) setMenuOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+      setMenuOpen(false, { restoreFocus: true });
     }
   });
+  mobileLayout.addEventListener('change', () => setMenuOpen(false));
 }
 
 // ─── View Transitions — Same-Document Navigation ─────────────────────────────
@@ -307,79 +310,6 @@ if ('startViewTransition' in document) {
   });
 }
 
-// ─── Keyboard Search Shortcut & Modal Triggers ───────────────────────────────
-
-let searchReturnFocus = null;
-
-/**
- * Opens the 2-column search popup modal.
- */
-export const openSearchModal = () => {
-  const modal = document.getElementById('typeflow-search-modal');
-  const input = document.getElementById('search-modal-input');
-  if (modal) {
-    searchReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
-      ? document.activeElement
-      : document.querySelector('[data-search-trigger]');
-    modal.removeAttribute('hidden');
-    document.body.style.overflow = 'hidden';
-    document.querySelectorAll('[data-search-trigger]').forEach((trigger) => {
-      trigger.setAttribute('aria-expanded', 'true');
-    });
-    setTimeout(() => {
-      input?.focus();
-      input?.select();
-    }, 40);
-  }
-};
-
-/**
- * Closes the search popup modal.
- */
-export const closeSearchModal = () => {
-  const modal = document.getElementById('typeflow-search-modal');
-  if (modal && !modal.hasAttribute('hidden')) {
-    modal.setAttribute('hidden', '');
-    document.body.style.overflow = '';
-    document.querySelectorAll('[data-search-trigger]').forEach((trigger) => {
-      trigger.setAttribute('aria-expanded', 'false');
-    });
-    searchReturnFocus?.focus();
-    searchReturnFocus = null;
-  }
-};
-
-document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    const modal = document.getElementById('typeflow-search-modal');
-    if (modal && !modal.hasAttribute('hidden')) {
-      closeSearchModal();
-    } else {
-      openSearchModal();
-    }
-  } else if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
-    e.preventDefault();
-    openSearchModal();
-  } else if (e.key === 'Escape') {
-    closeSearchModal();
-  }
-});
-
-document.querySelectorAll('[data-search-trigger]').forEach((btn) => {
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    openSearchModal();
-  });
-});
-
-document.querySelectorAll('[data-search-close]').forEach((btn) => {
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    closeSearchModal();
-  });
-});
-
 // Carry the entry module's content token into companion imports so a docs
 // deployment cannot combine a fresh slogan schema with stale runtime modules.
 const assetVersion = new URL(import.meta.url).search;
@@ -387,35 +317,50 @@ const [
   { TypeFlow, seq },
   { TypeFlowMetrics },
   { TypeFlowDebug },
+  { HawkSearch },
+  { HawkThemeTypeflow },
+  { HawkAnimationTypeflow },
 ] = await Promise.all([
   import(`../webutil/libs/typeflow.esm.js${assetVersion}`),
   import(`../webutil/libs/typeflow-metrics.esm.js${assetVersion}`),
   import(`../webutil/libs/typeflow-debug.esm.js${assetVersion}`),
+  import(`../webutil/libs/hawk/hawk.mjs${assetVersion}`),
+  import(`../webutil/libs/hawk/hawk-theme-typeflow.mjs${assetVersion}`),
+  import(`../webutil/libs/hawk/hawk-animation-typeflow.mjs${assetVersion}`),
 ]);
 
-// Dynamic rotating search suggestions in the header search trigger
-const searchPlaceholderEl = document.querySelector('.search-trigger-placeholder');
-if (searchPlaceholderEl) {
-  searchPlaceholderEl.textContent = '';
-  TypeFlow.rotate(
-    searchPlaceholderEl,
-    [
-      'Search docs, APIs, and guides...',
-      'Try "webaudio" sound effects...',
-      'Try "fade-trail" soft reveals...',
-      'Try "matrix" decrypt presets...',
-      'Try "react" & "solid" adapters...',
-      'Try "accessibility" & WCAG...',
-    ],
-    {
-      holdDuration: 3000,
-      pauseBetween: 200,
-      respectReducedMotion: false,
-      typeConfig: { speed: 2, cursor: '|', cursorBlink: true },
-      eraseConfig: { speed: 2, eraseStyle: 'end' },
-    }
-  );
-}
+// Hawk's adapter imports @staticcanvas/typeflow through the import map in baseof.html.
+// That URL is identical to the first import above, so both features share one runtime.
+HawkSearch.registerTheme('typeflow', HawkThemeTypeflow);
+HawkSearch.registerAnimation('typeflow', HawkAnimationTypeflow);
+
+const hawkSearch = new HawkSearch({
+  index: document.body.dataset.searchIndex,
+  pagefindInitOptions: { baseUrl: document.body.dataset.searchBase },
+  triggerSelector: '[data-search-trigger]',
+  theme: 'typeflow',
+  animation: 'typeflow',
+  revealDuration: 200,
+  previewSections: true,
+  onClose: () => {
+    // Hawk keeps the modal mounted through its exit animation; restore focus
+    // after that interval so focus never sits behind an active modal.
+    setTimeout(() => document.querySelector('[data-search-trigger]')?.focus(), 200);
+  },
+  rotatingPlaceholders: [
+    'Search docs, APIs, and guides...',
+    'Try "webaudio" sound effects...',
+    'Try "fade-trail" soft reveals...',
+    'Try "matrix" decrypt presets...',
+    'Try "react" and "solid" adapters...',
+    'Try "accessibility" and WCAG...',
+  ],
+});
+
+const pendingSearchIntent = window.__typeflowSearchIntent;
+pendingSearchIntent?.dispose();
+if (pendingSearchIntent?.requested) hawkSearch.open();
+delete window.__typeflowSearchIntent;
 
 // ─── Copy Code Buttons ───────────────────────────────────────────────────────
 
@@ -477,15 +422,35 @@ document.querySelectorAll('pre').forEach((pre) => {
  * @listens click - on `[data-code-tab]` buttons within each tabset
  */
 document.querySelectorAll('[data-code-tabs]').forEach((tabset) => {
-  const tabs   = /** @type {HTMLButtonElement[]} */ ([...tabset.querySelectorAll('[data-code-tab]')]);
-  const panels = /** @type {HTMLElement[]} */ ([...tabset.querySelectorAll('[data-code-panel]')]);
-
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-      panels.forEach((p) => { p.hidden = p.dataset.codePanel !== tab.dataset.codeTab; });
+  const tabs = [...tabset.querySelectorAll('[data-code-tab]')];
+  const panels = [...tabset.querySelectorAll('[data-code-panel]')];
+  const activate = (tab) => {
+    for (const candidate of tabs) {
+      candidate.setAttribute('aria-selected', String(candidate === tab));
+      candidate.tabIndex = candidate === tab ? 0 : -1;
+    }
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.codePanel !== tab.dataset.codeTab;
+    }
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (event) => {
+      const destinations = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      if (!Object.hasOwn(destinations, event.key)) return;
+      event.preventDefault();
+      const destination = tabs[destinations[event.key]];
+      activate(destination);
+      destination.focus();
     });
   });
+  const initialTab = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
+  if (initialTab) activate(initialTab);
 });
 
 // ─── Hero Slogan Multi-Style Sequence ───────────────────────────────────────
@@ -765,6 +730,7 @@ for (const terminal of document.querySelectorAll('[data-hero-rolodex]')) {
   const examples = slides.map((slide) => {
     const code = slide.querySelector('code');
     const html = code.innerHTML;
+    const text = code.textContent.trimEnd();
     const layer = document.createElement('span');
     layer.className = 'terminal-type-layer';
     const size = code.cloneNode(true);
@@ -774,10 +740,11 @@ for (const terminal of document.querySelectorAll('[data-hero-rolodex]')) {
     code.dataset.liveCode = '';
     code.replaceWith(layer);
     layer.append(size, code);
-    return { code, html };
+    return { code, html, text };
   });
   const label = terminal.querySelector('[data-rolodex-label]');
   const pauseButton = terminal.querySelector('[data-rolodex-pause]');
+  const copyButton = terminal.querySelector('[data-rolodex-copy]');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
   let paused = motion.matches;
@@ -795,6 +762,7 @@ for (const terminal of document.querySelectorAll('[data-hero-rolodex]')) {
     });
     label.textContent = slides[index].dataset.label;
     terminal.dataset.example = slides[index].dataset.example;
+    if (copyButton) copyButton.dataset.copy = examples[index].text;
   };
   const schedule = () => {
     clearTimeout(timer);
@@ -1404,7 +1372,7 @@ if (pgStage && btnType) {
     if (pgMetricsToggle?.checked) setup.push("TypeFlowMetrics.mount({ position: 'bottom-right', detailed: false });");
     if (pgDebugToggle?.checked) setup.push('TypeFlowDebug.enable({ logcad: true, console: true });');
     if (pgAudio?.value === 'soundtrack') {
-      setup.push(`const soundtrack = new Audio('https://staticcanvas.gitlab.io/typeflow/assets/audio/alexzavesa-dance-playful-night-510786.mp3');\nsoundtrack.volume = 0.55;\nsoundtrack.loop = true;\nawait soundtrack.play();`);
+      setup.push(`const soundtrack = new Audio('https://staticcanvas.github.io/typeflow/assets/audio/alexzavesa-dance-playful-night-510786.mp3');\nsoundtrack.volume = 0.55;\nsoundtrack.loop = true;\nawait soundtrack.play();`);
     }
     return setup.join('\n\n');
   };
@@ -1973,620 +1941,33 @@ if (pgStage && btnType) {
   if (configuredFromURL) pgStage.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
-// ─── Client-Side Search Engine & Two-Column Modal ─────────────────────────────
-
-/**
- * @typedef {Object} SearchDocItem
- * @property {string} title - Page or section title.
- * @property {string} [heading] - Heading title if this is a sub-section anchor.
- * @property {string} [anchor] - Anchor hash string (e.g., '#procedural-web-audio').
- * @property {string} permalink - Target relative or absolute URL.
- * @property {string} description - Excerpt or summary.
- * @property {string} category - Category name ('Guides', 'Reference', 'Tools', 'Extensions', etc.).
- * @property {string[]} keywords - Associated search keywords.
- * @property {string} content - Full searchable text content.
- * @property {boolean} isAnchor - True if this entry represents a sub-heading anchor.
- */
-
-const normalizeUrl = (url) => {
-  if (!url) return '#';
-  return url;
-};
-
-/**
- * Generates an anchor slug from a heading text matching Hugo Goldmark anchors.
- * @param {string} text
- * @returns {string}
- */
-const slugifyHeading = (text) => {
-  return String(text || '')
-    .toLowerCase()
-    .replace(/<[^>]+>/g, '') // remove html tags
-    .replace(/[^\w\s-]/g, '') // remove special characters
-    .trim()
-    .replace(/\s+/g, '-'); // replace spaces with hyphens
-};
-
-/**
- * Escapes regex special characters.
- * @param {string} str
- * @returns {string}
- */
-const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/**
- * Highlights matched query keywords in text.
- * @param {string} text
- * @param {string} query
- * @returns {string}
- */
-const highlightMatches = (text, query) => {
-  if (!text || !query) return text || '';
-  const terms = query.split(/\s+/).filter(Boolean);
-  if (!terms.length) return text;
-  const pattern = new RegExp(`(${terms.map(escapeRegExp).join('|')})`, 'gi');
-  return String(text).replace(pattern, '<mark class="search-match">$1</mark>');
-};
-
-const searchModalInput   = document.getElementById('search-modal-input');
-const searchResultsList  = document.getElementById('search-results-list');
-const searchPreviewPane  = document.getElementById('search-preview-pane');
-const searchModalCounter = document.getElementById('search-modal-counter');
-const searchFilterPills  = document.querySelectorAll('#search-modal-filters .search-filter-pill');
-
-if (searchModalInput && searchResultsList && searchPreviewPane) {
-  /** @type {SearchDocItem[]} */
-  let searchIndex = [];
-  let currentFilter = 'all';
-  let currentMatches = [];
-  let selectedIndex = -1;
-
-  /**
-   * Parses raw Hugo index JSON into structured page & section anchor entries.
-   * @param {Array<Object>} rawData
-   * @returns {SearchDocItem[]}
-   */
-  const buildIndex = (rawData) => {
-    const items = [];
-
-    rawData.forEach((doc) => {
-      const pageTitle = doc.title || 'Untitled';
-      const pageUrl   = doc.permalink || '#';
-      const category  = doc.category || 'General';
-      const keywords  = Array.isArray(doc.keywords) ? doc.keywords : (doc.keywords ? String(doc.keywords).split(/,\s*/) : []);
-      const pageDesc  = doc.description || '';
-      const pageText  = doc.content || '';
-      const rawText   = doc.raw || '';
-
-      // 1. Add root page entry
-      items.push({
-        title: pageTitle,
-        permalink: pageUrl,
-        description: pageDesc || pageText.slice(0, 160),
-        category,
-        keywords,
-        content: rawText || pageText,
-        isAnchor: false,
-      });
-
-      // 2. Parse Headings (## and ###) from raw markdown
-      if (rawText) {
-        const lines = rawText.split('\n');
-        let currentHeading = null;
-        let currentSlug = null;
-        let currentSectionLines = [];
-
-        const flushSection = () => {
-          if (currentHeading && currentSlug) {
-            const rawSectionMarkdown = currentSectionLines.join('\n').trim();
-            const cleanPlain = rawSectionMarkdown.replace(/<[^>]+>/g, '').replace(/```[\s\S]*?```/g, '').replace(/\s+/g, ' ').trim();
-            if (rawSectionMarkdown.length > 5 || currentHeading.length > 2) {
-              const headingWords = currentHeading.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
-              items.push({
-                title: pageTitle,
-                heading: currentHeading,
-                anchor: `#${currentSlug}`,
-                permalink: `${pageUrl}#${currentSlug}`,
-                description: cleanPlain.slice(0, 160) || pageDesc,
-                category,
-                keywords: [...keywords, ...headingWords],
-                content: rawSectionMarkdown,
-                isAnchor: true,
-              });
-            }
-          }
-          currentSectionLines = [];
-        };
-
-        for (const line of lines) {
-          const match = line.match(/^#{2,3}\s+(.+)$/);
-          if (match) {
-            flushSection();
-            const rawHeading = match[1].replace(/`([^`]+)`/g, '$1').replace(/\(.*\)/g, '').trim();
-            currentHeading = rawHeading;
-            currentSlug = slugifyHeading(rawHeading);
-          } else if (currentHeading) {
-            if (line.trim()) {
-              currentSectionLines.push(line);
-            }
-          }
-        }
-        flushSection();
-      }
-    });
-
-    return items;
-  };
-
-  /**
-   * Lazily loads and parses search index JSON.
-   */
-  const loadSearchIndex = async () => {
-    if (searchIndex.length > 0) return;
-
-    const urlsToTry = [
-      document.body.dataset.searchIndex,
-      'index.json',
-      '../index.json',
-      '/typeflow/index.json',
-      '/index.json',
-    ].filter(Boolean);
-
-    for (const url of urlsToTry) {
-      try {
-        const res = await fetch(url);
-        if (res.ok) {
-          const raw = await res.json();
-          if (Array.isArray(raw) && raw.length > 0) {
-            searchIndex = buildIndex(raw);
-            break;
-          }
-        }
-      } catch {}
-    }
-  };
-
-  /**
-   * Converts markdown formatting (code blocks, tables, inline code, bold, italic, quotes, lists, links, alerts)
-   * into clean, balanced HTML for search preview typography without broken syntax.
-   * @param {string} md
-   * @param {string} [query='']
-   * @returns {string}
-   */
-  const formatMarkdownSnippet = (md, query = '') => {
-    if (!md) return '';
-
-    // 1. Strip Hugo shortcodes, HTML comments, and frontmatter delimiters
-    let text = String(md)
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/\{\{[<%][\s\S]*?[>%]\}\}/g, '')
-      .replace(/^---[\s\S]*?---\n*/, '')
-      .trim();
-
-    // 2. Limit excessive length while keeping code fences intact
-    if (text.length > 550) {
-      text = text.slice(0, 550);
-      // If truncation cut off inside a fenced code block, we will close it below
-    }
-
-    // 3. Escape HTML special chars to prevent unescaped injections
-    let safe = text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-
-    // 4. Fenced Code Blocks (closed and unclosed due to truncation)
-    safe = safe.replace(/```(?:[a-zA-Z0-9_+-]+)?\n([\s\S]*?)```/g, (_m, code) => {
-      return `\n\n<pre><code>${code.trim()}</code></pre>\n\n`;
-    });
-    // Handle unclosed trailing fence if snippet was truncated
-    safe = safe.replace(/```(?:[a-zA-Z0-9_+-]+)?\n([\s\S]*)$/g, (_m, code) => {
-      return `\n\n<pre><code>${code.trim()}</code></pre>\n\n`;
-    });
-
-    // 5. Markdown Tables
-    safe = safe.replace(/((?:^\|.+?\|\r?\n)+)/gm, (tableBlock) => {
-      const rows = tableBlock.trim().split('\n').map((r) => r.trim()).filter(Boolean);
-      if (rows.length < 2) return tableBlock;
-      // Filter out separator row |--|--|
-      const validRows = rows.filter((r) => !/^\|[\s\-:|]+\|$/.test(r));
-      if (validRows.length === 0) return '';
-
-      const headerRow = validRows[0];
-      const bodyRows = validRows.slice(1);
-
-      const parseCells = (row) => row.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-
-      const ths = parseCells(headerRow).map((c) => `<th>${c}</th>`).join('');
-      const trs = bodyRows.map((r) => {
-        const tds = parseCells(r).map((c) => `<td>${c}</td>`).join('');
-        return `<tr>${tds}</tr>`;
-      }).join('');
-
-      return `\n\n<table class="search-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>\n\n`;
-    });
-
-    // 6. GitHub Alert Blockquotes (> [!NOTE], > [!TIP], > [!WARNING], > [!IMPORTANT], > [!CAUTION])
-    safe = safe.replace(/^&gt;\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/gim, (_m, type, content) => {
-      const t = type.toUpperCase();
-      return `\n\n<blockquote class="search-alert search-alert-${t.toLowerCase()}"><strong>${t}:</strong> ${content.trim()}</blockquote>\n\n`;
-    });
-
-    // 7. Standard Blockquotes (> quote)
-    safe = safe.replace(/^&gt;\s*(.+)$/gm, '<blockquote>$1</blockquote>');
-
-    // 8. Markdown Headings (# Heading, ## Heading, etc.)
-    safe = safe.replace(/^#{1,6}\s+(.+)$/gm, '<strong>$1</strong>');
-
-    // 9. Horizontal Rules (---, ***, ___)
-    safe = safe.replace(/^(\-{3,}|\*{3,}|_{3,})$/gm, '<hr class="search-hr">');
-
-    // 10. Links [text](url) and Images ![alt](url)
-    safe = safe.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<em>[Image: $1]</em>');
-    safe = safe.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="search-preview-link" target="_blank" rel="noopener">$1</a>');
-
-    // 11. Inline Code `code`
-    safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-    // Handle dangling single backtick if truncated
-    safe = safe.replace(/`([^`\n]+)$/g, '<code>$1</code>');
-
-    // 12. Bold **bold** or __bold__
-    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    safe = safe.replace(/__([^_]+)__/g, '<strong>$1</strong>');
-
-    // 13. Italic *italic* or _italic_
-    safe = safe.replace(/(^|[^\*])\*([^\*]+)\*([^\*]|$)/g, '$1<em>$2</em>$3');
-    safe = safe.replace(/(^|[^_])_([^_]+)_([^_]|$)/g, '$1<em>$2</em>$3');
-
-    // 14. Strikethrough ~~text~~
-    safe = safe.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-
-    // 15. Unordered Lists (- item or * item)
-    safe = safe.replace(/^[\*\-]\s+(.+)$/gm, '<li>$1</li>');
-    safe = safe.replace(/(<li>.+<\/li>\n?)+/g, '<ul>$&</ul>');
-
-    // 16. Ordered Lists (1. item)
-    safe = safe.replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
-
-    // 17. Paragraph wrapping
-    const blocks = safe.split(/\n\n+/);
-    let html = blocks.map((block) => {
-      const trimmed = block.trim();
-      if (!trimmed) return '';
-      if (
-        trimmed.startsWith('<pre>') ||
-        trimmed.startsWith('<ul>') ||
-        trimmed.startsWith('<ol>') ||
-        trimmed.startsWith('<blockquote>') ||
-        trimmed.startsWith('<table') ||
-        trimmed.startsWith('<hr')
-      ) {
-        return trimmed;
-      }
-      return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
-    }).filter(Boolean).join('');
-
-    // 18. Query Word Highlighting (without corrupting HTML tag attributes)
-    if (query && query.trim().length > 1) {
-      const terms = query.trim().split(/\s+/).filter((t) => t.length > 1);
-      if (terms.length > 0) {
-        const regex = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-        const parts = html.split(/(<[^>]+>)/g);
-        html = parts.map((part) => {
-          if (part.startsWith('<') && part.endsWith('>')) return part;
-          return part.replace(regex, '<mark class="search-match">$1</mark>');
-        }).join('');
-      }
-    }
-
-    return html;
-  };
-
-  let previewTitleController = null;
-  let previewContentController = null;
-  let currentPreviewKey = null;
-
-  /**
-   * Updates live preview pane with rich details, anchor links, and animated TypeFlow typography.
-   * @param {SearchDocItem | null} item
-   * @param {string} query
-   */
-  const updatePreview = (item, query = '') => {
-    const itemKey = item ? (item.permalink + (item.anchor || '')) : 'empty';
-    if (currentPreviewKey === itemKey) return;
-    currentPreviewKey = itemKey;
-
-    // 1. Stop any in-flight TypeFlow animation controllers
-    previewTitleController?.stop();
-    previewContentController?.stop();
-
-    if (!item) {
-      searchPreviewPane.innerHTML = `
-        <div class="search-preview-empty">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <p id="search-preview-empty-hint"></p>
-        </div>
-      `;
-      const hintEl = document.getElementById('search-preview-empty-hint');
-      if (hintEl) {
-        TypeFlow.type(hintEl, 'Select any document or section to inspect live preview...', {
-          speed: 2,
-          respectReducedMotion: false,
-        });
-      }
-      return;
-    }
-
-    const rawTitle = item.heading || item.title;
-    const targetUrl = normalizeUrl(item.permalink);
-    const rawSnippet = item.content || item.description;
-
-    const formattedSnippet = formatMarkdownSnippet(rawSnippet, query);
-
-    searchPreviewPane.innerHTML = `
-      <div class="search-preview-header">
-        <span class="search-preview-meta">${item.category}</span>
-        ${item.isAnchor ? `<span class="search-anchor-badge">${item.anchor}</span>` : ''}
-      </div>
-      <h3 class="search-preview-title" id="search-preview-title-el"></h3>
-      ${item.isAnchor ? `<div class="search-preview-section"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Document: ${item.title}</div>` : ''}
-      <div class="search-preview-content" id="search-preview-content-el"></div>
-      <div class="search-preview-actions">
-        <a class="search-jump-btn" href="${targetUrl}">
-          ${item.isAnchor ? 'Jump to section ↗' : 'Open page ↗'}
-        </a>
-      </div>
-    `;
-
-    const titleEl = document.getElementById('search-preview-title-el');
-    const contentEl = document.getElementById('search-preview-content-el');
-
-    // 2. Showcase TypeFlow in real-time search preview!
-    if (titleEl) {
-      previewTitleController = TypeFlow.type(titleEl, rawTitle, {
-        typeStyle: item.isAnchor ? 'scramble' : 'char',
-        scrambleCharset: 'cyber',
-        scrambleRounds: 1,
-        speed: 2,
-        cursor: '|',
-        cursorBlink: false,
-        respectReducedMotion: false,
-      });
-    }
-
-    if (contentEl) {
-      previewContentController = TypeFlow.type(contentEl, formattedSnippet, {
-        html: true,
-        allowedTags: [
-          'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
-          'strong', 'em', 'blockquote', 'p', 'ul', 'ol', 'li',
-          'mark', 'a', 'kbd', 'span', 'b', 'i', 'br', 'hr', 'del'
-        ],
-        speed: 2,
-        cursor: '',
-        respectReducedMotion: false,
-      });
-    }
-  };
-
-  /**
-   * Renders filtered & ranked search results.
-   */
-  const executeSearch = () => {
-    const query = searchModalInput.value.trim().toLowerCase();
-
-    // 1. Filter by category
-    let pool = searchIndex;
-    if (currentFilter !== 'all') {
-      pool = pool.filter((it) => it.category.toLowerCase() === currentFilter.toLowerCase());
-    }
-
-    if (!query) {
-      currentMatches = pool.slice(0, 10);
-      selectedIndex = currentMatches.length ? 0 : -1;
-      renderMatchList(query);
-      if (searchModalCounter) {
-        searchModalCounter.textContent = `${pool.length} total entries available`;
-      }
-      return;
-    }
-
-    const terms = query.split(/\s+/).filter(Boolean);
-
-    // 2. Score items
-    const scored = pool
-      .map((item) => {
-        const titleLower   = (item.title || '').toLowerCase();
-        const headingLower = (item.heading || '').toLowerCase();
-        const descLower    = (item.description || '').toLowerCase();
-        const bodyLower    = (item.content || '').toLowerCase();
-        const catLower     = (item.category || '').toLowerCase();
-        const kwList       = item.keywords.map((k) => String(k).toLowerCase());
-
-        let score = 0;
-        for (const t of terms) {
-          // Exact heading / title matches get maximum score
-          if (headingLower === t) score += 180;
-          else if (headingLower.startsWith(t)) score += 90;
-          else if (headingLower.includes(t)) score += 55;
-
-          if (titleLower === t) score += 140;
-          else if (titleLower.startsWith(t)) score += 70;
-          else if (titleLower.includes(t)) score += 40;
-
-          // Keyword bonus
-          if (kwList.some((k) => k === t)) score += 80;
-          else if (kwList.some((k) => k.includes(t))) score += 40;
-
-          // Category match
-          if (catLower.includes(t)) score += 30;
-
-          // Description and body content matches
-          if (descLower.includes(t)) score += 20;
-          if (bodyLower.includes(t)) score += 8;
-        }
-
-        return { item, score };
-      })
-      .filter((m) => m.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 18)
-      .map((m) => m.item);
-
-    currentMatches = scored;
-    selectedIndex = currentMatches.length ? 0 : -1;
-    renderMatchList(query);
-
-    if (searchModalCounter) {
-      searchModalCounter.textContent = `${currentMatches.length} matching results`;
-    }
-  };
-
-  /**
-   * Renders the HTML for the left column list.
-   * @param {string} query
-   */
-  const renderMatchList = (query) => {
-    if (!currentMatches.length) {
-      searchResultsList.innerHTML = `
-        <div class="search-empty">
-          <span>No documents or sections found matching "<strong>${escapeRegExp(query)}</strong>"</span>
-        </div>
-      `;
-      updatePreview(null);
-      return;
-    }
-
-    searchResultsList.innerHTML = currentMatches.map((m, idx) => {
-      const isSelected = idx === selectedIndex;
-      const hlTitle = highlightMatches(m.title, query);
-      const hlHeading = m.heading ? highlightMatches(m.heading, query) : null;
-      const displayTitle = hlHeading || hlTitle;
-      const snippet = m.description || (m.content ? m.content.slice(0, 100) : '');
-      const hlSnippet = highlightMatches(snippet, query);
-      const targetUrl = normalizeUrl(m.permalink);
-
-      return `
-        <a class="search-result-item ${isSelected ? 'is-selected' : ''}" href="${targetUrl}" data-index="${idx}" role="option" aria-selected="${isSelected}">
-          <div class="search-result-header">
-            <span class="search-result-title">
-              ${m.isAnchor ? `<span class="search-anchor-badge">§</span>` : ''}
-              ${displayTitle}
-            </span>
-            <span class="search-category-badge">${m.category}</span>
-          </div>
-          <div class="search-result-desc">${hlSnippet}</div>
-        </a>
-      `;
-    }).join('');
-
-    // Update initial preview
-    if (selectedIndex >= 0 && currentMatches[selectedIndex]) {
-      updatePreview(currentMatches[selectedIndex], query);
-    }
-
-    // Attach hover listeners for live preview update
-    searchResultsList.querySelectorAll('.search-result-item').forEach((el) => {
-      el.addEventListener('mouseenter', () => {
-        const idx = Number(el.dataset.index);
-        setSelection(idx, false);
-      });
-    });
-  };
-
-  /**
-   * Sets the visual selection index and synchronizes preview pane.
-   * @param {number} idx
-   * @param {boolean} [scrollIntoView=true]
-   */
-  const setSelection = (idx, scrollIntoView = true) => {
-    if (idx < 0 || idx >= currentMatches.length) return;
-    selectedIndex = idx;
-
-    const items = searchResultsList.querySelectorAll('.search-result-item');
-    items.forEach((it, i) => {
-      const isSel = i === selectedIndex;
-      it.classList.toggle('is-selected', isSel);
-      it.setAttribute('aria-selected', String(isSel));
-      if (isSel && scrollIntoView) {
-        it.scrollIntoView({ block: 'nearest' });
-      }
-    });
-
-    const query = searchModalInput.value.trim().toLowerCase();
-    updatePreview(currentMatches[selectedIndex], query);
-  };
-
-  // ── Input & Filter Listeners ──
-
-  searchModalInput.addEventListener('focus', async () => {
-    await loadSearchIndex();
-    executeSearch();
-  });
-
-  searchModalInput.addEventListener('input', async () => {
-    await loadSearchIndex();
-    executeSearch();
-  });
-
-  searchModalInput.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (currentMatches.length > 0) {
-        const next = selectedIndex < currentMatches.length - 1 ? selectedIndex + 1 : 0;
-        setSelection(next, true);
-      }
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (currentMatches.length > 0) {
-        const prev = selectedIndex > 0 ? selectedIndex - 1 : currentMatches.length - 1;
-        setSelection(prev, true);
-      }
-    } else if (e.key === 'Enter') {
-      if (selectedIndex >= 0 && currentMatches[selectedIndex]) {
-        e.preventDefault();
-        window.location.href = normalizeUrl(currentMatches[selectedIndex].permalink);
-      }
-    }
-  });
-
-  searchFilterPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      searchFilterPills.forEach((p) => {
-        p.classList.remove('active');
-        p.setAttribute('aria-selected', 'false');
-      });
-      pill.classList.add('active');
-      pill.setAttribute('aria-selected', 'true');
-      currentFilter = pill.dataset.filter || 'all';
-      executeSearch();
-      searchModalInput.focus();
-    });
-  });
-
-  // Preload index on idle
-  if (typeof requestIdleCallback === 'function') {
-    requestIdleCallback(() => loadSearchIndex());
-  } else {
-    setTimeout(loadSearchIndex, 800);
-  }
-}
-
 // ─── TOC Active Section Highlighting ─────────────────────────────────────────
 
-const tocLinks = document.querySelectorAll('.doc-toc nav a');
-if (tocLinks.length) {
+const toc = document.querySelector('.doc-toc');
+const tocLinks = toc?.querySelectorAll('nav a');
+if (tocLinks?.length) {
+  const disclosure = toc.querySelector('.toc-disclosure');
+  const compact = window.matchMedia('(max-width: 1024px)');
+  const updateDisclosure = () => { disclosure.open = !compact.matches; };
+  compact.addEventListener('change', updateDisclosure);
+  toc.addEventListener('click', (event) => {
+    if (compact.matches && event.target.closest('nav a')) disclosure.open = false;
+  });
+
   const headings = [...document.querySelectorAll('.doc-content h2, .doc-content h3')];
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        tocLinks.forEach((a) => a.classList.remove('toc-active'));
+        tocLinks.forEach((link) => {
+          link.classList.remove('toc-active');
+          link.removeAttribute('aria-current');
+        });
         const active = [...tocLinks].find((a) => a.getAttribute('href') === '#' + entry.target.id);
         if (active) {
           active.classList.add('toc-active');
-          const toc = active.closest('.doc-toc');
-          if (toc) {
+          active.setAttribute('aria-current', 'location');
+          if (!compact.matches) {
             const tocBounds = toc.getBoundingClientRect();
             const linkBounds = active.getBoundingClientRect();
             if (linkBounds.top < tocBounds.top || linkBounds.bottom > tocBounds.bottom) {

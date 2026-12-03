@@ -31,13 +31,15 @@ $rivetParameters = @{
     RepositoryRoot = $repositoryRoot
     ConfigPath = $rivetConfig
     UpdateChangelogJson = $true
+    SkipVersion = $true
+    SkipReadmeMetadata = $true
     DryRun = -not $Apply
 }
 if ($Rebuild) { $rivetParameters.Command = 'rebuild-changelog' }
 else { $rivetParameters.UpdateReleaseDocs = $true }
 if (-not $Rebuild -and -not $FromTag) {
     $FromTag = @(& git -C $repositoryRoot tag --merged HEAD --sort=-version:refname) |
-        Where-Object { $_ -match '^v?\d+\.\d+\.\d+$' } |
+        Where-Object { $_ -match '^v?\d+\.\d+\.\d+(?:-release(?:\+[a-zA-Z0-9.-]+)?)?$' } |
         Select-Object -First 1
     if (-not $FromTag) {
         throw 'No stable reachable Git tag was found. Pass -FromTag explicitly or use -Rebuild.'
@@ -48,3 +50,18 @@ if ($ReleaseVersion) { $rivetParameters.ReleaseVersion = $ReleaseVersion }
 
 & $rivetRunner @rivetParameters
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+# The installed Rivet still emits GitLab commit links for this project.
+if ($Apply) {
+    foreach ($relativePath in @('CHANGELOG.md', 'release-notes.md', 'docs/data/changelog.json')) {
+        $path = Join-Path $repositoryRoot $relativePath
+        $original = [System.IO.File]::ReadAllText($path)
+        $updated = $original.Replace(
+            'https://gitlab.com/staticcanvas/typeflow/-/commit/',
+            'https://github.com/staticcanvas/typeflow/commit/'
+        )
+        if ($updated -cne $original) {
+            [System.IO.File]::WriteAllText($path, $updated)
+        }
+    }
+}

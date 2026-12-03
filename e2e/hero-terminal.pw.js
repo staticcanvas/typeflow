@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+const installs = JSON.parse(readFileSync(new URL('../docs/data/terminalInstalls.json', import.meta.url), 'utf8'));
 const usage = JSON.parse(readFileSync(new URL('../docs/data/terminalUsage.json', import.meta.url), 'utf8'));
 
 test('Bash and app.js rotate independently through their datasets', async ({ page }) => {
@@ -62,12 +63,24 @@ test('browser usage snippets execute against the actual library', async ({ page 
 
 test('both windows type progressively and retain JavaScript highlighting', async ({ page }) => {
   await page.goto('/');
-  for (const selector of ['.terminal-install', '.terminal-editor']) {
-    const code = page.locator(`${selector} [aria-hidden="false"] [data-live-code]`);
-    await expect.poll(() => code.evaluate(el => window.TypeFlow.isTyping(el))).toBe(true);
-    const before = await code.textContent();
-    await expect.poll(() => code.textContent()).not.toBe(before);
-  }
+  await page.evaluate(() => document.fonts.ready);
+  const terminalExamples = [
+    { terminal: '.terminal-install', examples: Object.fromEntries(installs.map(({ name, command }) => [name, command])) },
+    { terminal: '.terminal-editor', examples: Object.fromEntries(usage.map(({ id, code }) => [id, code])) },
+  ];
+  await Promise.all(terminalExamples.map((fixture) =>
+    page.waitForFunction(({ terminal, examples }) => {
+      const code = document.querySelector(`${terminal} [aria-hidden="false"] [data-live-code]`);
+      if (!window.TypeFlow?.isTyping(code)) return false;
+      // Observe a partial render in the same frame as the typing state.
+      const content = code.cloneNode(true);
+      content.querySelectorAll('.tf-cursor').forEach((cursor) => cursor.remove());
+      const example = code.closest('[data-example]').dataset.example;
+      const complete = examples[example]?.replace('VERSION', document.body.dataset.packageVersion);
+      const partial = content.textContent;
+      return complete && partial.length > 0 && partial.length < complete.length;
+    }, fixture, { timeout: 15_000 })
+  ));
   await expect(page.locator('.terminal-editor [aria-hidden="false"] [data-live-code] .kr').first()).toBeVisible();
   await page.getByRole('button', { name: 'Pause usage rotation' }).click();
   await expect.poll(() => page.locator('.terminal-editor [aria-hidden="false"] [data-live-code]').evaluate(el => window.TypeFlow.isTyping(el))).toBe(false);
