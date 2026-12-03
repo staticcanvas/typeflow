@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import copy from 'rollup-plugin-copy';
 import { resolve } from 'node:path';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import terser from '@rollup/plugin-terser';
 
 const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
@@ -36,7 +36,17 @@ function stageWebUtilityAssets() {
         ['src/hawk-theme-typeflow.css', 'hawk-theme-typeflow.css'],
       ];
       for (const [source, name] of hawkAssets) {
-        cpSync(resolve('node_modules/@staticcanvas/hawk', source), resolve(hawkDestination, name));
+        const sourcePath = resolve('node_modules/@staticcanvas/hawk', source);
+        const destinationPath = resolve(hawkDestination, name);
+        if (name === 'hawk.mjs') {
+          const bundle = readFileSync(sourcePath, 'utf8').replaceAll(
+            'https://staticcanvas.gitlab.io/hawk',
+            'https://staticcanvas.github.io/hawk'
+          );
+          writeFileSync(destinationPath, bundle);
+        } else {
+          cpSync(sourcePath, destinationPath);
+        }
       }
       const brandingDestination = resolve('docs/static/webutil/assets/branding');
       mkdirSync(brandingDestination, { recursive: true });

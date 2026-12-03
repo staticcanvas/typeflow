@@ -96,6 +96,9 @@
     "release:docs": "pwsh -NoProfile -File scripts/update-release-docs.ps1 -Apply",
     "release:docs:rebuild:preview": "pwsh -NoProfile -File scripts/update-release-docs.ps1 -Rebuild",
     "release:docs:rebuild": "pwsh -NoProfile -File scripts/update-release-docs.ps1 -Rebuild -Apply",
+    "check:package": "node scripts/check-package-readme.mjs",
+    "check:jsr": "node scripts/check-jsr-package.mjs",
+    "prepublishOnly": "node scripts/check-package-readme.mjs .",
     "validate:release": "node scripts/validate-release.mjs",
     "check:quality": "npm run validate:docs-data && npm run build && npm run check:size && npm test"
   },
@@ -115,11 +118,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://gitlab.com/staticcanvas/typeflow.git"
+    "url": "git+https://github.com/staticcanvas/typeflow.git"
   },
-  "homepage": "https://staticcanvas.gitlab.io/typeflow",
+  "homepage": "https://staticcanvas.github.io/typeflow/",
   "bugs": {
-    "url": "https://gitlab.com/staticcanvas/typeflow/-/issues"
+    "url": "https://github.com/staticcanvas/typeflow/issues"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
@@ -131,6 +134,7 @@
     "eslint-config-prettier": "^10.0.1",
     "globals": "^15.14.0",
     "jsdom": "^26.0.0",
+    "jsr": "0.14.3",
     "pagefind": "1.5.2",
     "prettier": "^3.5.0",
     "rollup-plugin-copy": "^3.5.0",

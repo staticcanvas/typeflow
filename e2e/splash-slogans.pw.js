@@ -7,6 +7,7 @@ const AFFECTED_SLOGANS = [
     typeStyle: 'fade-trail',
     eraseStyle: 'fade-trail',
     trailFade: 6,
+    cursor: '',
     speed: 42,
   },
   {
@@ -47,8 +48,8 @@ test('splash forwards schema options into trailing, word-fade, and zoom animatio
 
   await expect(mode).toContainText('fade-trail');
   await expect.poll(() => slogan.locator('.tf-trail').count()).toBe(6);
-  await expect.poll(() => page.evaluate(() => window.TypeFlow.isTyping('#hero-slogan'))).toBe(false);
-  await expect.poll(() => slogan.locator('.tf-trail').count(), { timeout: 4_000 }).toBe(6);
+  await expect(slogan).toHaveText(AFFECTED_SLOGANS[0].slogan);
+  await expect(slogan.locator('.tf-trail')).toHaveCount(0);
   await expect(slogan.locator('.tf-cursor')).toHaveCount(0);
 
   await expect(mode).toContainText('word-fade', { timeout: 4_000 });

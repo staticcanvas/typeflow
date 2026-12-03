@@ -1,21 +1,20 @@
 <div align="left">
 
-![TypeFlow Banner](https://r2os.staticcanvas.me/logos/typeflow/dist/webp/typeflow-logo-64x64.webp)
+![TypeFlow Banner](https://bucket.s3.silvercottage.dev/logos/typeflow/dist/webp/typeflow-logo-64x64.webp)
 
-[![license](https://img.shields.io/gitlab/license/staticcanvas/typeflow?style=flat-square&logo=gitlab&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://gitlab.com/staticcanvas/typeflow)
-[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/typeflow?style=flat-square&logo=gitlab&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://gitlab.com/staticcanvas/typeflow/-/pipelines)
-[![codecov](https://codecov.io/gl/staticcanvas/typeflow/branch/v0.34.4-release/graph/badge.svg?token=)](https://codecov.io/gl/staticcanvas/typeflow)
-[![documentation](https://img.shields.io/badge/docs-online-42275a?style=flat-square&logo=gitbook&logoColor=e73827)](https://staticcanvas.gitlab.io/typeflow)
-[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/typeflow?style=flat-square&logo=gitlab&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://gitlab.com/staticcanvas/typeflow/-/work_items?sort=created_date&state=opened&first_page_size=20)
+[![license](https://img.shields.io/github/license/staticcanvas/typeflow?style=flat-square&logo=github&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://github.com/staticcanvas/typeflow/blob/main/LICENSE)
+[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/staticcanvas/typeflow/ci.yml?branch=main&style=flat-square&logo=github&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://github.com/staticcanvas/typeflow/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/staticcanvas/typeflow/graph/badge.svg)](https://codecov.io/gh/staticcanvas/typeflow)
+[![documentation](https://img.shields.io/badge/docs-online-42275a?style=flat-square&logo=gitbook&logoColor=e73827)](https://staticcanvas.github.io/typeflow)
+[![GitHub issues](https://img.shields.io/github/issues/staticcanvas/typeflow?style=flat-square&logo=github&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://github.com/staticcanvas/typeflow/issues)
 
-[![gitlab-release](https://img.shields.io/gitlab/v/release/staticcanvas/typeflow?style=flat-square&logo=gitlab&labelColor=%231e1e1e&color=%2342275a&logoletColor=%23e73827)](https://gitlab.com/staticcanvas/typeflow/-/releases/permalink/latest)
-[![gitlab-tag](https://img.shields.io/gitlab/v/tag/staticcanvas/typeflow?style=flat-square&logo=gitlab&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://gitlab.com/staticcanvas/typeflow/-/tagnpm-version](https://img.shields.io/npm/v/@staticcanvas/typeflow?style=flat-square&logo=npm&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://www.npmjs.com/package/@staticcanvas/typeflow)
+[![GitHub release](https://img.shields.io/github/v/release/staticcanvas/typeflow?style=flat-square&logo=github&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://github.com/staticcanvas/typeflow/releases/latest)
+[![GitHub tag](https://img.shields.io/github/v/tag/staticcanvas/typeflow?style=flat-square&logo=github&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://github.com/staticcanvas/typeflow/tags)
+[![npm-version](https://img.shields.io/npm/v/@staticcanvas/typeflow?style=flat-square&logo=npm&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://www.npmjs.com/package/@staticcanvas/typeflow)
 [![npm-downloads](https://img.shields.io/npm/dw/@staticcanvas/typeflow?style=flat-square&logo=npm&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://www.npmjs.com/package/@staticcanvas/typeflow)
 
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/typeflow?style=flat-square&logo=jsr&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://jsr.io/%40staticcanvas/typeflow)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/typeflow?style=flat-square&logo=jsdelivr&labelColor=%231e1e1e&color=%2342275a&logoColor=%23e73827)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/typeflow)
-
-[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2Ftypeflow/jobs/artifacts/v0.34.1-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2Ftypeflow/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
 
 > **TypeFlow** is a lightweight, interruptible, framework-agnostic typewriter animation library designed for modern web applications and static sites.
 
@@ -26,8 +25,8 @@
 
 ---
 
-> 🔹 Read the full documentation [here](https://staticcanvas.gitlab.io/typeflow/) \
-> 🔹 Use the playground [here](https://staticcanvas.gitlab.io/typeflow/playground/)
+> 🔹 Read the full documentation [here](https://staticcanvas.github.io/typeflow/) \
+> 🔹 Use the playground [here](https://staticcanvas.github.io/typeflow/playground/)
 
 ## **Overview**
 

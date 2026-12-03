@@ -28,540 +28,19 @@
       })();
     </script>
 
-    {{/*
-      ── Step 2: Critical Layout Skeleton (Zero-FOUC Inline CSS) ───────────────
-      Paints the complete page skeleton (header, sidebar, content grid, typography)
-      synchronously on first paint with zero external request dependencies.
-    */}}
-    <style>
-      :root {
-        --tf-bg-canvas:           #090d16;
-        --tf-bg-surface:          #0f172a;
-        --tf-bg-surface-elevated: #1e293b;
-        --tf-border-subtle:       #1e293b;
-        --tf-border-default:      #253347;
-        --tf-border-strong:       #334155;
-        --tf-text-primary:        #f1f5f9;
-        --tf-text-secondary:      #a8b4c5;
-        --tf-text-muted:          #64748b;
-        --tf-accent:              #38bdf8;
-        --tf-accent-dim:          rgba(56, 189, 248, 0.12);
-        --tf-accent-glow:         rgba(56, 189, 248, 0.25);
-        --tf-accent-orange:       #fb923c;
-        --tf-accent-orange-dim:   rgba(251, 146, 60, 0.12);
-        --tf-accent-orange-glow:  rgba(251, 146, 60, 0.25);
-        --tf-nav-active:          #ffb07c;
-        --tf-accent-gradient:     linear-gradient(135deg, #38bdf8 0%, #a78bfa 45%, #fb923c 100%);
-        --tf-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        --tf-font-header: 'Lexend', var(--tf-font-sans);
-        --tf-font-brand: 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;
-        --tf-font-splash: 'Anton SC', 'Impact', 'Arial Black', sans-serif;
-        --tf-font-eyebrow: 'Syncopate', var(--tf-font-sans);
-        --tf-font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        --tf-font-body-size: clamp(0.96875rem, 0.95rem + 0.08vw, 1rem);
-        --tf-font-sidebar-size: clamp(0.875rem, 0.855rem + 0.08vw, 0.925rem);
-        --header-height: 64px;
-        --sidebar-width: 220px;
-        --toc-width: 200px;
-        --shell-max: 1440px;
-        --sidebar-top-offset: calc(var(--header-height) + 24px);
-      }
-      [data-theme="light"] {
-        --tf-bg-canvas:           #f8fafc;
-        --tf-bg-surface:          #ffffff;
-        --tf-bg-surface-elevated: #f1f5f9;
-        --tf-border-subtle:       #e2e8f0;
-        --tf-border-default:      #cbd5e1;
-        --tf-border-strong:       #94a3b8;
-        --tf-text-primary:        #0f172a;
-        --tf-text-secondary:      #475569;
-        --tf-text-muted:          #94a3b8;
-        --tf-accent:              #0284c7;
-        --tf-accent-dim:          rgba(2, 132, 199, 0.10);
-        --tf-accent-orange:       #ea580c;
-        --tf-accent-orange-dim:   rgba(234, 88, 12, 0.10);
-        --tf-accent-orange-glow:  rgba(234, 88, 12, 0.20);
-        --tf-nav-active:          #c2410c;
-        --tf-accent-gradient:     linear-gradient(135deg, #0284c7 0%, #7c3aed 45%, #ea580c 100%);
-      }
-      *, *::before, *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      html {
-        scroll-behavior: smooth;
-        scroll-padding-top: calc(var(--header-height) + 16px);
-      }
-      body {
-        background-color: var(--tf-bg-canvas);
-        color: var(--tf-text-primary);
-        font-family: var(--tf-font-sans);
-        font-size: var(--tf-font-body-size);
-        line-height: 1.7;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        -webkit-font-smoothing: antialiased;
-      }
-      .shell {
-        max-width: var(--shell-max);
-        margin-inline: auto;
-        padding-inline: clamp(1.5rem, 1.25rem + 1vw, 2.5rem);
-        width: 100%;
-      }
-      .site-header {
-        position: sticky;
-        top: 0;
-        height: var(--header-height);
-        background: rgba(9, 13, 22, 0.88);
-        backdrop-filter: blur(14px) saturate(160%);
-        -webkit-backdrop-filter: blur(14px) saturate(160%);
-        border-bottom: 1px solid transparent;
-        border-image: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.5) 15%, rgba(251, 146, 60, 0.85) 50%, rgba(255, 12, 5, 0.5) 85%, transparent 100%) 1;
-        z-index: 100;
-        flex-shrink: 0;
-      }
-      [data-theme="light"] .site-header {
-        background: rgba(248, 250, 252, 0.90);
-        border-image: linear-gradient(90deg, transparent 0%, rgba(2, 132, 199, 0.5) 15%, rgba(234, 88, 12, 0.8) 50%, rgba(255, 12, 5, 0.5) 85%, transparent 100%) 1;
-      }
-      .header-inner {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(14rem, 23.75rem) minmax(0, 1fr);
-        align-items: center;
-        height: 100%;
-        gap: 20px;
-      }
-      .header-inner > .brand {
-        justify-self: start;
-        min-width: 0;
-      }
-      .search-trigger-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        max-width: 380px;
-        width: 100%;
-        justify-self: center;
-        padding: 6px 14px;
-        border-radius: 8px;
-        background: var(--tf-bg-surface);
-        border: 1px solid rgba(255, 107, 43, 0.35);
-        color: var(--tf-text-muted);
-        cursor: pointer;
-        font-family: inherit;
-        font-size: 13px;
-        text-align: left;
-        transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-        user-select: none;
-      }
-      [data-theme="light"] .search-trigger-btn {
-        border-color: rgba(234, 88, 12, 0.3);
-      }
-      .search-trigger-btn:hover {
-        border-color: #ff6b2b;
-        background: var(--tf-bg-surface-elevated);
-        color: var(--tf-text-primary);
-        box-shadow: 0 0 14px rgba(255, 107, 43, 0.22);
-      }
-      [data-theme="light"] .search-trigger-btn:hover {
-        border-color: #ea580c;
-        box-shadow: 0 0 14px rgba(234, 88, 12, 0.2);
-      }
-      .search-trigger-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #ff6b2b;
-        flex-shrink: 0;
-      }
-      [data-theme="light"] .search-trigger-icon {
-        color: #ea580c;
-      }
-      .search-trigger-placeholder {
-        flex: 1;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .search-trigger-kbd {
-        font-size: 10px;
-        font-family: var(--tf-font-mono);
-        font-weight: 600;
-        background: var(--tf-bg-surface-elevated);
-        border: 1px solid var(--tf-border-default);
-        padding: 2px 6px;
-        border-radius: 4px;
-        color: var(--tf-text-muted);
-        flex-shrink: 0;
-        letter-spacing: 0.05em;
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        text-decoration: none;
-        color: var(--tf-text-primary);
-        font-weight: 700;
-        font-size: 17px;
-        white-space: nowrap;
-      }
-      .brand small {
-        font-size: 10px;
-        font-weight: 600;
-        background: var(--tf-bg-surface-elevated);
-        padding: 2px 7px;
-        border-radius: 4px;
-        color: var(--tf-accent);
-        border: 1px solid var(--tf-border-subtle);
-      }
-      .page-body {
-        display: grid;
-        grid-template-columns: var(--sidebar-width) 1fr;
-        gap: 0;
-        max-width: var(--shell-max);
-        margin-inline: auto;
-        padding-inline: clamp(1.5rem, 1.25rem + 1vw, 2.5rem);
-        padding-block: clamp(1.5rem, 1.25rem + 1vw, 2.5rem);
-        flex: 1;
-        align-items: start;
-        width: 100%;
-      }
-      .sidebar {
-        position: sticky;
-        top: var(--sidebar-top-offset);
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        max-height: calc(100vh - var(--sidebar-top-offset) - 24px);
-        overflow-y: auto;
-        padding-right: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
-      }
-      .sidebar-section-label {
-        display: block;
-        font-size: 10.5px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
-        color: var(--tf-text-muted);
-        padding: 20px 10px 6px;
-      }
-      .sidebar-link {
-        display: block;
-        color: var(--tf-text-secondary);
-        text-decoration: none;
-        padding: 6px 10px;
-        border-radius: 6px;
-        font-size: var(--tf-font-sidebar-size);
-        font-weight: 500;
-        white-space: nowrap;
-      }
-      .sidebar-link[aria-current="page"] {
-        color: var(--tf-nav-active);
-        background: var(--tf-accent-orange-dim);
-        font-weight: 600;
-        box-shadow: inset 2px 0 0 var(--tf-nav-active);
-      }
-      .main-content {
-        min-width: 0;
-        padding-left: clamp(2rem, 1.6rem + 1.6vw, 3.5rem);
-        padding-bottom: clamp(3rem, 2.2rem + 3vw, 6rem);
-      }
-      .doc-page {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) var(--toc-width);
-        gap: clamp(2rem, 1.6rem + 1.6vw, 3.5rem);
-        align-items: start;
-        width: 100%;
-      }
-      .doc-page.doc-page--no-toc {
-        grid-template-columns: minmax(0, 1fr);
-        max-width: 780px;
-      }
-      .doc-page.doc-page--no-toc.doc-page--playground,
-      .doc-page--playground {
-        max-width: 100% !important;
-      }
-      .doc-content h2 code,
-      .doc-content h3 code,
-      .doc-content h4 code,
-      .api-engine-method {
-        color: #ff9f68;
-        background: rgba(255, 159, 104, 0.1);
-        border: 1px solid rgba(255, 159, 104, 0.25);
-        padding: 3px 8px;
-        border-radius: 6px;
-        font-size: 0.9em;
-        font-weight: 600;
-        display: inline-block;
-        letter-spacing: -0.01em;
-      }
-      [data-theme="light"] .doc-content h2 code,
-      [data-theme="light"] .doc-content h3 code,
-      [data-theme="light"] .doc-content h4 code,
-      [data-theme="light"] .api-engine-method {
-        color: #ea580c;
-        background: rgba(234, 88, 12, 0.08);
-        border: 1px solid rgba(234, 88, 12, 0.22);
-      }
-      .doc-header {
-        margin-bottom: clamp(1.5rem, 1.25rem + 1vw, 2.5rem);
-        padding-bottom: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
-        border-bottom: 1px solid var(--tf-border-subtle);
-      }
-      .doc-eyebrow {
-        display: inline-block;
-        font-family: var(--tf-font-eyebrow);
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
-        color: var(--tf-accent);
-        margin-bottom: 8px;
-      }
-      .doc-header h1 {
-        font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.25rem);
-        font-weight: 800;
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-        margin-bottom: 12px;
-      }
-      .doc-lead {
-        font-size: 17px;
-        color: var(--tf-text-secondary);
-        line-height: 1.65;
-        max-width: 60ch;
-      }
-      .doc-toc {
-        position: sticky;
-        top: var(--sidebar-top-offset);
-        align-self: start;
-        height: fit-content;
-        min-height: 0;
-        max-height: calc(100vh - var(--sidebar-top-offset) - 24px);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scrollbar-gutter: stable;
-        padding-left: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
-        border-left: 1px solid var(--tf-border-subtle);
-      }
-      .toc-title {
-        display: block;
-        font-size: 10.5px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
-        color: var(--tf-text-muted);
-        margin-bottom: 10px;
-      }
-      .brand-text {
-        font-family: var(--tf-font-brand);
-        font-weight: 700;
-        font-size: 19px;
-        letter-spacing: -0.01em;
-        color: var(--tf-text-primary);
-        display: inline-flex;
-        align-items: baseline;
-      }
-      .brand-ext {
-        color: #ff6b2b !important;
-        font-family: var(--tf-font-brand);
-        font-weight: 700;
-      }
-      .hero {
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        gap: clamp(2rem, 1.5rem + 2vw, 4rem);
-        align-items: center;
-        padding-block: clamp(1.5rem, 1rem + 2vw, 3.5rem);
-      }
-      .hero-copy,
-      .hero-art { min-width: 0; }
-      @media (max-width: 900px) {
-        .hero { grid-template-columns: 1fr; }
-      }
-      .hero-title {
-        font-family: var(--tf-font-header);
-        font-size: clamp(2.8rem, 2rem + 3vw, 4.8rem);
-        font-weight: 800;
-        line-height: 1.05;
-        letter-spacing: -0.035em;
-        text-transform: lowercase;
-        color: var(--tf-text-primary);
-        margin-bottom: 12px;
-      }
-      .hero-title .brand-ext {
-        color: #ff6b2b !important;
-        font-family: var(--tf-font-header);
-        font-size: 0.85em;
-        font-weight: 800;
-        text-transform: lowercase;
-        letter-spacing: -0.02em;
-        margin-left: 2px;
-      }
-      .hero-lede {
-        font-size: 16.5px;
-        color: var(--tf-text-secondary);
-        line-height: 1.65;
-        margin-bottom: 28px;
-        max-width: 52ch;
-      }
-      .hero-actions {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-bottom: 20px;
-      }
-      .button {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .button-primary {
-        background: var(--tf-accent);
-        color: #090d16;
-        border: 1px solid var(--tf-accent);
-      }
-      .button-secondary {
-        background: var(--tf-bg-surface-elevated);
-        color: var(--tf-text-primary);
-        border: 1px solid var(--tf-border-default);
-      }
-      .hero-install-container {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        max-width: 580px;
-        width: 100%;
-      }
-      .hero-install-tabs {
-        margin: 0 !important;
-        border: 1px solid var(--tf-border-subtle);
-        border-radius: 9px;
-        background: var(--tf-bg-surface);
-        overflow: hidden;
-      }
-      .hero-install-tabs .code-tab-list {
-        background: var(--tf-bg-surface-elevated);
-        border-bottom: 1px solid var(--tf-border-subtle);
-        padding: 0 4px;
-        display: flex;
-      }
-      .hero-install-tabs .code-tab-list button {
-        padding: 8px 14px;
-        font-size: 12px;
-        font-family: var(--tf-font-mono);
-        font-weight: 600;
-        color: var(--tf-text-secondary);
-        border: none;
-        border-bottom: 2px solid transparent;
-        background: transparent;
-        cursor: pointer;
-      }
-      .hero-install-tabs .code-tab-list button[aria-selected="true"] {
-        color: var(--tf-accent);
-        border-bottom-color: var(--tf-accent);
-        background: var(--tf-bg-surface);
-      }
-      .hero-tab-panel {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 14px;
-        gap: 12px;
-        background: var(--tf-bg-canvas);
-        min-height: 48px;
-        box-sizing: border-box;
-      }
-      .hero-tab-panel[hidden] {
-        display: none !important;
-      }
-      .hero-tab-panel code {
-        font-family: var(--tf-font-mono);
-        font-size: 13px;
-        color: var(--tf-accent);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        flex: 1;
-        min-width: 0;
-      }
-      @media (min-width: 1440px) {
-        .shell { padding-inline: clamp(2rem, 2.5vw, 4rem); }
-        .page-body { padding-inline: clamp(2rem, 2.5vw, 4rem); }
-      }
-      @media (max-width: 1024px) {
-        .doc-page { grid-template-columns: minmax(0, 1fr); }
-        .doc-toc { display: none; }
-      }
-      @media (max-width: 768px) {
-        .shell { padding-inline-start: max(14px, env(safe-area-inset-left)); padding-inline-end: max(14px, env(safe-area-inset-right)); }
-        .page-body { grid-template-columns: 1fr; padding-inline-start: max(14px, env(safe-area-inset-left)); padding-inline-end: max(14px, env(safe-area-inset-right)); padding-block: 16px; }
-        .header-inner { grid-template-columns: minmax(0, 1fr) 44px auto; gap: 8px; }
-        .search-trigger-btn { width: min(100%, 5.25rem); max-width: 5rem; min-height: 44px; padding-inline: 7px; gap: 0; }
-        .icon-button { width: 44px; height: 44px; }
-        .search-trigger-icon, .search-trigger-placeholder { display: none; }
-        .search-trigger-kbd { margin-inline: auto; }
-        .sidebar { display: none; }
-        .main-content { padding-left: 0; }
-      }
-      @media (max-width: 480px) {
-        .shell { padding-inline-start: max(10px, env(safe-area-inset-left)); padding-inline-end: max(10px, env(safe-area-inset-right)); }
-        .page-body { padding-inline-start: max(10px, env(safe-area-inset-left)); padding-inline-end: max(10px, env(safe-area-inset-right)); }
-        .brand small { display: none; }
-        .header-inner .brand-text { display: none; }
-        .header-actions { gap: 6px; }
-      }
-      @media (max-width: 380px) {
-        .brand-text { display: none; }
-      }
-    </style>
-
     {{ partial "seo.html" . }}
 
     {{ partial "favicon-links.html" . }}
 
-    {{/*
-      ── Step 3: Local Stylesheets — preload + async non-render-blocking ────────
-      Preload triggers the fetch immediately at highest priority; the onload swap
-      to rel="stylesheet" applies the sheet the instant it arrives without
-      blocking the initial paint. A <noscript> fallback keeps the regular
-      blocking link for no-JS environments.
-
-      Google Fonts is deferred entirely — it only controls web font rendering,
-      not layout or colours, so it can safely arrive late (font-display:swap
-      prevents invisible text in the interim).
-    */}}
-
-    {{/* Lume tooltip engine stylesheet, pinned to the released jsDelivr asset. */}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.37.1/src/lume.css" integrity="sha384-ghKGicwwIk4X+GrRwmPhx/kOmT+8tj8vKQ6s03hOVvpgiMG9hv/ijac3l1iIE41V" crossorigin="anonymous">
-
-    {{/* Hawk structure/theme load before docs.css so the local token adapter wins the cascade. */}}
     <link rel="stylesheet" href="{{ "webutil/libs/hawk/hawk.css" | relURL }}?v={{ $hawkStyleVersion }}">
     <link rel="stylesheet" href="{{ "webutil/libs/hawk/hawk-theme-typeflow.css" | relURL }}?v={{ $hawkStyleVersion }}">
-    {{/* preload the local CSS at top priority */}}
-    <link rel="preload" href="{{ "assets/typeflow.css" | relURL }}?v={{ $typeflowStyleVersion }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="preload" href="{{ "assets/docs.css"     | relURL }}?v={{ $docsStyleVersion }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" href="{{ "assets/typeflow.css" | relURL }}?v={{ $typeflowStyleVersion }}">
+    <link rel="stylesheet" href="{{ "assets/docs.css" | relURL }}?v={{ $docsStyleVersion }}">
     {{ if eq .Section "playground" }}
-    <link rel="preload" href="{{ "assets/playground.css" | relURL }}?v={{ $version }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    {{ $playgroundStyleVersion := readFile "static/assets/playground.css" | md5 }}
+    <link rel="stylesheet" href="{{ "assets/playground.css" | relURL }}?v={{ $playgroundStyleVersion }}">
     {{ end }}
-
-    {{/* noscript fallback — regular blocking link for no-JS */}}
-    <noscript>
-      <link rel="stylesheet" href="{{ "assets/typeflow.css" | relURL }}?v={{ $typeflowStyleVersion }}">
-      <link rel="stylesheet" href="{{ "assets/docs.css"     | relURL }}?v={{ $docsStyleVersion }}">
-      {{ if eq .Section "playground" }}
-      <link rel="stylesheet" href="{{ "assets/playground.css" | relURL }}?v={{ $version }}">
-      {{ end }}
-    </noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.37.1/src/lume.css" integrity="sha384-ghKGicwwIk4X+GrRwmPhx/kOmT+8tj8vKQ6s03hOVvpgiMG9hv/ijac3l1iIE41V" crossorigin="anonymous">
 
     {{/* Hawk's Typeflow adapter resolves this bare import to the same URL used by docs.js.
          The browser module registry therefore creates one shared Typeflow runtime. */}}
@@ -569,43 +48,17 @@
       { "imports": { "@staticcanvas/typeflow": "{{ "webutil/libs/typeflow.esm.js" | relURL }}?v={{ $runtimeVersion }}" } }
     </script>
 
-    {{/* Google Fonts — deferred, font-display:swap prevents FOIT */}}
+    {{ $fonts := "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Lexend:wght@500;600;700;800&display=swap" }}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Anton+SC&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Lexend:wght@500;600;700;800&family=Roboto+Condensed:wght@400;600;700;800&family=Syncopate:wght@400;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton+SC&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Lexend:wght@500;600;700;800&family=Roboto+Condensed:wght@400;600;700;800&family=Syncopate:wght@400;700&display=swap"></noscript>
-
-    {{/*
-      ── Step 4: FOUC elimination via body visibility ───────────────────────────
-      Hide the body until the local CSS resolves — since we preloaded it at
-      highest priority it will arrive before the first user-visible paint on
-      any warm or local connection. A 300ms max-wait timeout releases the lock
-      unconditionally so nothing is ever permanently hidden.
-    */}}
-    <script>
-      document.documentElement.style.setProperty('--fouc-opacity', '0');
-    </script>
-    <style>
-      html { opacity: var(--fouc-opacity, 1); }
-    </style>
-    <script>
-      (() => {
-        const release = () => document.documentElement.style.removeProperty('--fouc-opacity');
-        // Release as soon as both local sheets have loaded
-        let loaded = 0;
-        const onSheet = () => { if (++loaded >= 2) release(); };
-        document.querySelectorAll('link[rel="preload"][as="style"]').forEach(l => {
-          if (l.href.includes('fonts.googleapis')) return;
-          l.addEventListener('load', onSheet, { once: true });
-        });
-        // Hard deadline — never leave the page invisible
-        setTimeout(release, 300);
-      })();
-    </script>
+    <link rel="preload" href="{{ $fonts }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ $fonts }}"></noscript>
 
     {{ block "head" . }}{{ end }}
   </head>
-  <body data-package-version="{{ $version }}" data-search-index="{{ "pagefind/" | relURL }}">
+  <body data-package-version="{{ $version }}" data-search-index="{{ "pagefind/" | relURL }}" data-search-base="{{ site.Home.RelPermalink }}">
+
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
     {{/* ── Site Header ──────────────────────────────────────────── */}}
     <header class="site-header" data-pagefind-ignore>
@@ -613,23 +66,29 @@
         <a class="brand" href="{{ "" | relURL }}" aria-label="typeflow.js home">
           <img src="{{ "assets/branding/typeflow-logo.svg" | relURL }}" alt="" width="30" height="30">
           <span class="brand-text">typeflow<span class="brand-ext">.js</span></span>
-          <small>v{{ $version }}</small>
         </a>
 
         <button class="search-trigger-btn" type="button" data-search-trigger aria-label="Search documentation (Ctrl+K)" aria-haspopup="dialog" aria-expanded="false">
           <span class="search-trigger-icon" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </span>
-          <span class="search-trigger-placeholder">Search docs, APIs, and guides...</span>
+          <span class="search-trigger-placeholder">Search docs…</span>
           <kbd class="search-trigger-kbd">Ctrl+K</kbd>
         </button>
 
         <nav class="header-actions" aria-label="Utility navigation">
-          <a class="icon-button header-repo-link" href="{{ site.Params.repository }}" target="_blank" rel="noreferrer" aria-label="GitLab repository" data-lume="GitLab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m22 13-3-10-3 7H8L5 3 2 13l10 8Z"/><path d="m2 13 6-3 4 11 4-11 6 3M8 10h8"/></svg></a>
-          <a class="icon-button header-repo-link" href="{{ site.Params.github }}" target="_blank" rel="noreferrer" aria-label="GitHub repository" data-lume="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.2-1.5 6.2-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7S17.5.7 15 2.5a13 13 0 0 0-6 0C6.5.7 5.3 1.1 5.3 1.1a5 5 0 0 0-.1 3.7 5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.2 6.6 6.2 6.9a3.4 3.4 0 0 0-.9 2.7V22"/></svg></a>
-          <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle color theme">◐</button>
+          <a class="header-link" href="{{ "getting-started/" | relURL }}">Get started</a>
+          <a class="header-link" href="{{ "playground/" | relURL }}">Playground</a>
+          <a class="header-link" href="{{ "api/" | relURL }}">API reference</a>
+          <a class="icon-button header-repo-link" href="{{ site.Params.repository }}" target="_blank" rel="noreferrer" aria-label="GitHub repository" data-lume="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.2-1.5 6.2-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7S17.5.7 15 2.5a13 13 0 0 0-6 0C6.5.7 5.3 1.1 5.3 1.1a5 5 0 0 0-.1 3.7 5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.2 6.6 6.2 6.9a3.4 3.4 0 0 0-.9 2.7V22"/></svg></a>
+          <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle color theme" data-lume="Color theme">
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2m-17.1 7.1 1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 15.3A8.4 8.4 0 0 1 8.7 3.6 9 9 0 1 0 20.4 15.3Z"/></svg>
+          </button>
           {{ if not (or .IsHome .Params.fullWidth) }}
-          <button class="icon-button mobile-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="Open navigation">☰</button>
+          <button class="icon-button mobile-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
           {{ end }}
         </nav>
       </div>
@@ -637,30 +96,34 @@
 
     {{/* ── Page Body: sidebar + main (3-col grid via CSS) ──────── */}}
     {{ if or .IsHome .Params.fullWidth }}
-    <div class="shell" style="flex:1; padding-block: clamp(1rem, 0.75rem + 1vw, 2rem);">
-      <main id="main-content" class="main-content" style="padding-left:0; padding-bottom: 0;" data-pagefind-body>
+    <div class="shell page-shell page-shell--full">
+      <main id="main-content" class="main-content" tabindex="-1" data-pagefind-body>
         {{ partial "pagefind-frontmatter.html" . }}
         {{ block "main" . }}{{ end }}
-        {{ partial "page-end.html" . }}
+        {{ if not .IsHome }}{{ partial "page-end.html" . }}{{ end }}
       </main>
     </div>
     {{ else }}
     <div class="page-body">
       {{/* Left sidebar nav */}}
       <aside class="sidebar" id="site-sidebar" data-sidebar aria-label="Documentation navigation" data-pagefind-ignore>
-        <nav>
+        <nav aria-label="Documentation sections">
           {{ range site.Menus.main }}
           {{ if not .Parent }}
             {{ if .HasChildren }}
+            {{ with partial "menu-page.html" . }}
+            <a class="sidebar-link sidebar-section-link" href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+            {{ else }}
             <p class="sidebar-section-label">{{ .Name }}</p>
+            {{ end }}
             {{ range .Children }}
-            <a class="sidebar-link"
-               href="{{ .URL | relURL }}"
+            <a class="sidebar-link sidebar-link--child"
+               href="{{ with partial "menu-page.html" . }}{{ .RelPermalink }}{{ else }}{{ .URL | relURL }}{{ end }}"
                {{ with partial "menu-page.html" . }}{{ if eq $.RelPermalink .RelPermalink }}aria-current="page"{{ end }}{{ end }}>{{ .Name }}</a>
             {{ end }}
             {{ else }}
             <a class="sidebar-link"
-               href="{{ .URL | relURL }}"
+               href="{{ with partial "menu-page.html" . }}{{ .RelPermalink }}{{ else }}{{ .URL | relURL }}{{ end }}"
                {{ with partial "menu-page.html" . }}{{ if eq $.RelPermalink .RelPermalink }}aria-current="page"{{ end }}{{ end }}>{{ .Name }}</a>
             {{ end }}
           {{ end }}
@@ -669,10 +132,8 @@
       </aside>
 
       {{/* Main content + TOC (rendered by child templates) */}}
-      <main id="main-content" class="main-content" data-pagefind-body>
-        {{ partial "pagefind-frontmatter.html" . }}
+      <main id="main-content" class="main-content" tabindex="-1">
         {{ block "main" . }}{{ end }}
-        {{ partial "page-end.html" . }}
       </main>
     </div>
     {{ end }}
@@ -696,13 +157,13 @@
         </div>
         <div>
           <span class="footer-label">Project</span>
-          <a href="{{ site.Params.repository }}" target="_blank" rel="noreferrer">GitLab Repository ↗</a>
-          <a href="{{ site.Params.repository }}/-/issues" target="_blank" rel="noreferrer">Issue Tracker ↗</a>
+          <a href="{{ site.Params.repository }}" target="_blank" rel="noreferrer">GitHub Repository ↗</a>
+          <a href="{{ site.Params.repository }}/issues" target="_blank" rel="noreferrer">Issue Tracker ↗</a>
           <a href="{{ "downloads/" | relURL }}">Releases &amp; Packages</a>
         </div>
         <div>
           <span class="footer-label">Legal</span>
-          <a href="{{ site.Params.repository }}/-/blob/develop/LICENSE" target="_blank" rel="noreferrer">MIT License ↗</a>
+          <a href="{{ site.Params.repository }}/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License ↗</a>
           <span>© StaticCanvas</span>
           <span>Version {{ $version }}</span>
         </div>

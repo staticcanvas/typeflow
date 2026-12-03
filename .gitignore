@@ -4,6 +4,8 @@
 public/
 docs/data/package.json
 docs/data/releases.json
+docs/static/data/releases.json
+/public-e2e/
 
 # Build locks & cache
 .hugo_build.lock
@@ -42,10 +44,10 @@ pending-tasks copy.md
 devtracker-source.md
 devtracker-pending.md
 devtracker-archive.md
-tools/devt/
+tools/devt
 
 # context source
-context-source/
+context-source
 
 # branding output
 branding/dist
@@ -61,7 +63,10 @@ mr.md
 
 
 # Temp Backup
-/backup/
+/backup
 
 # Issues
-/issues/
+/issues
+
+# gx
+/gx

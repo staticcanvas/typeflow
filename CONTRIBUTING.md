@@ -1,6 +1,6 @@
 # Contributing to TypeFlow
 
-Thank you for contributing to TypeFlow! We welcome merge requests, bug fixes, architecture documentation, and feature proposals.
+Thank you for contributing to TypeFlow! We welcome pull requests, bug fixes, architecture documentation, and feature proposals.
 
 ---
 
@@ -35,9 +35,9 @@ To ensure TypeFlow remains lightweight, robust, and maintainable across long-ter
 
 AI-assisted and LLM-generated code is **explicitly welcome** in the TypeFlow codebase under the following strict conditions:
 
-1. **Meticulous Human Planning & Review**: All AI-assisted changes must be thoroughly reviewed line-by-line by the developer before creating a merge request or committing. Do not submit unreviewed raw model outputs.
+1. **Meticulous Human Planning & Review**: All AI-assisted changes must be thoroughly reviewed line-by-line by the developer before creating a pull request or committing. Do not submit unreviewed raw model outputs.
 2. **Comprehensive Test Coverage**: Any new behavior or bug fix must include corresponding unit tests in `tests/` that pass with 100% reliability.
-3. **Detailed Merge Request (MR) Descriptions**: MR descriptions must be exhaustive and detail:
+3. **Detailed Pull Request (PR) Descriptions**: PR descriptions must be exhaustive and detail:
    - Exactly what problem is being resolved or what feature is introduced.
    - Architectural design rationale and trade-offs considered.
    - Proof of test and build verification (`npm run build && npm run docs:build && npm test`).
@@ -55,7 +55,7 @@ AI-assisted and LLM-generated code is **explicitly welcome** in the TypeFlow cod
 
 ### Initial Setup
 ```bash
-git clone https://gitlab.com/staticcanvas/typeflow.git
+git clone https://github.com/staticcanvas/typeflow.git
 cd typeflow
 npm install
 ```
@@ -124,9 +124,9 @@ TypeFlow strictly enforces **Conventional Commits** on all branches. Ongoing dev
 
 ---
 
-## 5. Merge Request Checklist
+## 5. Pull Request Checklist
 
-Before submitting a merge request, ensure that:
+Before submitting a pull request, ensure that:
 - [ ] All unit tests pass via `npm test`.
 - [ ] Production bundles compile cleanly via `npm run build`.
 - [ ] Hugo documentation site builds with zero errors via `npm run docs:build`.
@@ -140,9 +140,9 @@ Before submitting a merge request, ensure that:
 
 `CHANGELOG.md` is the canonical, hand-authored record of every release. `release-notes.md` and `docs/data/changelog.json` (the data source for the Hugo changelog page) are both **generated** from it by Rivet and are committed to the repository, not built on the fly.
 
-CI never generates or mutates these files: the `pages` job (`npm run docs:build`) only builds Hugo from whatever is already committed. This keeps documentation builds deterministic and means release documentation can drift from `CHANGELOG.md` if the generation step is skipped.
+CI never generates or mutates these files: the `pages-build` job (`npm run docs:build`) only builds Hugo from whatever is already committed. This keeps documentation builds deterministic and means release documentation can drift from `CHANGELOG.md` if the generation step is skipped.
 
-Run the apply step and commit its output as part of release preparation, before opening the release merge request:
+Run the apply step and commit its output as part of release preparation, before opening the release pull request:
 ```bash
 # Preview what would change (default, makes no writes)
 npm run release:docs:preview

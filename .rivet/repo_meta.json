@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "provider": "gitlab",
+  "provider": "github",
   "scope": "project",
   "project": {
     "description": "TypeFlow is a lightweight, interruptible, framework-agnostic typewriter animation library designed for modern web applications and static sites.",

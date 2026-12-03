@@ -12,6 +12,8 @@ test.describe('Home animation overview', () => {
     await expect(versionLink).toHaveAttribute('href', /downloads\/$/);
     expect(await versionLink.evaluate((element) => getComputedStyle(element).fontFamily)).toContain('JetBrains Mono');
 
+    await page.getByRole('tab', { name: 'jsDelivr' }).click();
+    await expect(page.locator('.hero-cdn-source a')).toBeVisible();
     await expect(page.locator('.hero-cdn-source a')).toHaveAttribute('href', cdnUrl);
     await expect(page.getByRole('button', { name: 'Copy jsDelivr ESM URL' })).toHaveAttribute('data-copy', cdnUrl);
 
@@ -48,4 +50,18 @@ test('title keeps its wordmark together and wraps a longer version at 320px', as
   expect(badge.x + badge.width).toBeLessThanOrEqual(320);
   await expect(version).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('switches installation tabs with the keyboard', async ({ page }) => {
+  await page.goto('/');
+  const tabs = page.getByRole('tablist', { name: 'Installation options' });
+  await tabs.getByRole('tab', { name: 'npm', exact: true }).focus();
+  await page.keyboard.press('End');
+  const cdn = tabs.getByRole('tab', { name: 'jsDelivr' });
+  await expect(cdn).toBeFocused();
+  await expect(cdn).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'jsDelivr' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'npm', exact: true })).toBeFocused();
+  await expect(page.getByRole('tabpanel', { name: 'npm', exact: true })).toBeVisible();
 });

@@ -27,5 +27,4 @@ Use the linked Markdown documentation when answering implementation questions. P
 
 - [npm]({{ site.Params.npm }}): Published npm package.
 - [JSR]({{ site.Params.jsr }}): Published JSR package.
-- [GitLab]({{ site.Params.repository }}): Canonical source repository and issue tracker.
-- [GitHub mirror]({{ site.Params.github }}): Source mirror.
+- [GitHub]({{ site.Params.repository }}): Canonical source repository and issue tracker.

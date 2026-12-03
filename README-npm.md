@@ -1,11 +1,11 @@
-![TypeFlow Banner](https://r2os.staticcanvas.me/logos/typeflow/dist/webp/typeflow-logo-64x64.webp)
+![TypeFlow Banner](https://bucket.s3.silvercottage.dev/logos/typeflow/dist/webp/typeflow-logo-64x64.webp)
 
 # **@staticcanvas/typeflow**
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/typeflow?style=flat-square&color=%2342275a)](https://www.npmjs.com/package/@staticcanvas/typeflow)
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/typeflow?style=flat-square&logo=jsr&color=%2342275a)](https://jsr.io/%40staticcanvas/typeflow)
-[![codecov](https://codecov.io/gl/staticcanvas/typeflow/branch/v0.34.4-release/graph/badge.svg?token=)](https://codecov.io/gl/staticcanvas/typeflow)
-[![license](https://img.shields.io/npm/l/@staticcanvas/typeflow?style=flat-square&color=%2342275a)](https://gitlab.com/staticcanvas/typeflow)
+[![codecov](https://codecov.io/gh/staticcanvas/typeflow/graph/badge.svg)](https://codecov.io/gh/staticcanvas/typeflow)
+[![license](https://img.shields.io/npm/l/@staticcanvas/typeflow?style=flat-square&color=%2342275a)](https://github.com/staticcanvas/typeflow/blob/main/LICENSE)
 
 > **TypeFlow** is a lightweight, interruptible, framework-agnostic typewriter animation library designed for modern web applications and static sites.
 
@@ -160,7 +160,7 @@ export function Hero() {
 
 ### Astro and Web Components
 
-Astro uses the browser-native ESM API from a client-side script or client island; it does not need a separate Astro runtime adapter. The native `<type-flow>` custom element is also available when a declarative integration is preferred. See the [framework adapter guide](https://staticcanvas.gitlab.io/typeflow/guides/framework-adapters/) for complete Astro and Web Components examples.
+Astro uses the browser-native ESM API from a client-side script or client island; it does not need a separate Astro runtime adapter. The native `<type-flow>` custom element is also available when a declarative integration is preferred. See the [framework adapter guide](https://staticcanvas.github.io/typeflow/guides/framework-adapters/) for complete Astro and Web Components examples.
 
 ---
 
@@ -222,7 +222,7 @@ npm run --silent benchmark:json > typeflow-benchmark.json
 ## Documentation
 
 Full interactive documentation, API specifications, and live workbench:
-👉 **[https://staticcanvas.gitlab.io/typeflow](https://staticcanvas.gitlab.io/typeflow)**
+👉 **[https://staticcanvas.github.io/typeflow](https://staticcanvas.github.io/typeflow)**
 
 ---
 

@@ -230,29 +230,32 @@ initMermaid();
 const menuToggleBtn = document.querySelector('[data-menu-toggle]');
 const sidebar = document.getElementById('site-sidebar');
 if (menuToggleBtn && sidebar) {
+  const mobileLayout = window.matchMedia('(max-width: 768px)');
+  const setMenuOpen = (open, { restoreFocus = false } = {}) => {
+    sidebar.classList.toggle('is-open', open);
+    menuToggleBtn.setAttribute('aria-expanded', String(open));
+    menuToggleBtn.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) sidebar.querySelector('[aria-current="page"], .sidebar-link')?.focus();
+    if (restoreFocus) menuToggleBtn.focus();
+  };
   menuToggleBtn.addEventListener('click', () => {
-    const isOpen = sidebar.classList.toggle('is-open');
-    menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
-    document.body.style.overflow = isOpen ? 'hidden' : '';
+    const open = !sidebar.classList.contains('is-open');
+    setMenuOpen(open, { restoreFocus: !open });
   });
-
-  // Close on link activation within the sidebar
-  sidebar.querySelectorAll('.sidebar-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      sidebar.classList.remove('is-open');
-      menuToggleBtn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-    });
+  sidebar.addEventListener('click', (event) => {
+    if (mobileLayout.matches && event.target.closest('.sidebar-link')) setMenuOpen(false);
   });
-
-  // Close when clicking the page backdrop
-  document.addEventListener('click', (e) => {
-    if (sidebar.classList.contains('is-open') && !e.target.closest('#site-sidebar') && !e.target.closest('[data-menu-toggle]')) {
-      sidebar.classList.remove('is-open');
-      menuToggleBtn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
+  document.addEventListener('click', (event) => {
+    if (!sidebar.classList.contains('is-open')) return;
+    if (!event.target.closest('#site-sidebar, [data-menu-toggle]')) setMenuOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+      setMenuOpen(false, { restoreFocus: true });
     }
   });
+  mobileLayout.addEventListener('change', () => setMenuOpen(false));
 }
 
 // ─── View Transitions — Same-Document Navigation ─────────────────────────────
@@ -333,6 +336,7 @@ HawkSearch.registerAnimation('typeflow', HawkAnimationTypeflow);
 
 const hawkSearch = new HawkSearch({
   index: document.body.dataset.searchIndex,
+  pagefindInitOptions: { baseUrl: document.body.dataset.searchBase },
   triggerSelector: '[data-search-trigger]',
   theme: 'typeflow',
   animation: 'typeflow',
@@ -418,15 +422,35 @@ document.querySelectorAll('pre').forEach((pre) => {
  * @listens click - on `[data-code-tab]` buttons within each tabset
  */
 document.querySelectorAll('[data-code-tabs]').forEach((tabset) => {
-  const tabs   = /** @type {HTMLButtonElement[]} */ ([...tabset.querySelectorAll('[data-code-tab]')]);
-  const panels = /** @type {HTMLElement[]} */ ([...tabset.querySelectorAll('[data-code-panel]')]);
-
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-      panels.forEach((p) => { p.hidden = p.dataset.codePanel !== tab.dataset.codeTab; });
+  const tabs = [...tabset.querySelectorAll('[data-code-tab]')];
+  const panels = [...tabset.querySelectorAll('[data-code-panel]')];
+  const activate = (tab) => {
+    for (const candidate of tabs) {
+      candidate.setAttribute('aria-selected', String(candidate === tab));
+      candidate.tabIndex = candidate === tab ? 0 : -1;
+    }
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.codePanel !== tab.dataset.codeTab;
+    }
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (event) => {
+      const destinations = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      if (!Object.hasOwn(destinations, event.key)) return;
+      event.preventDefault();
+      const destination = tabs[destinations[event.key]];
+      activate(destination);
+      destination.focus();
     });
   });
+  const initialTab = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
+  if (initialTab) activate(initialTab);
 });
 
 // ─── Hero Slogan Multi-Style Sequence ───────────────────────────────────────
@@ -706,6 +730,7 @@ for (const terminal of document.querySelectorAll('[data-hero-rolodex]')) {
   const examples = slides.map((slide) => {
     const code = slide.querySelector('code');
     const html = code.innerHTML;
+    const text = code.textContent.trimEnd();
     const layer = document.createElement('span');
     layer.className = 'terminal-type-layer';
     const size = code.cloneNode(true);
@@ -715,10 +740,11 @@ for (const terminal of document.querySelectorAll('[data-hero-rolodex]')) {
     code.dataset.liveCode = '';
     code.replaceWith(layer);
     layer.append(size, code);
-    return { code, html };
+    return { code, html, text };
   });
   const label = terminal.querySelector('[data-rolodex-label]');
   const pauseButton = terminal.querySelector('[data-rolodex-pause]');
+  const copyButton = terminal.querySelector('[data-rolodex-copy]');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
   let paused = motion.matches;
@@ -736,6 +762,7 @@ for (const terminal of document.querySelectorAll('[data-hero-rolodex]')) {
     });
     label.textContent = slides[index].dataset.label;
     terminal.dataset.example = slides[index].dataset.example;
+    if (copyButton) copyButton.dataset.copy = examples[index].text;
   };
   const schedule = () => {
     clearTimeout(timer);
@@ -1345,7 +1372,7 @@ if (pgStage && btnType) {
     if (pgMetricsToggle?.checked) setup.push("TypeFlowMetrics.mount({ position: 'bottom-right', detailed: false });");
     if (pgDebugToggle?.checked) setup.push('TypeFlowDebug.enable({ logcad: true, console: true });');
     if (pgAudio?.value === 'soundtrack') {
-      setup.push(`const soundtrack = new Audio('https://staticcanvas.gitlab.io/typeflow/assets/audio/alexzavesa-dance-playful-night-510786.mp3');\nsoundtrack.volume = 0.55;\nsoundtrack.loop = true;\nawait soundtrack.play();`);
+      setup.push(`const soundtrack = new Audio('https://staticcanvas.github.io/typeflow/assets/audio/alexzavesa-dance-playful-night-510786.mp3');\nsoundtrack.volume = 0.55;\nsoundtrack.loop = true;\nawait soundtrack.play();`);
     }
     return setup.join('\n\n');
   };
@@ -1916,19 +1943,31 @@ if (pgStage && btnType) {
 
 // ─── TOC Active Section Highlighting ─────────────────────────────────────────
 
-const tocLinks = document.querySelectorAll('.doc-toc nav a');
-if (tocLinks.length) {
+const toc = document.querySelector('.doc-toc');
+const tocLinks = toc?.querySelectorAll('nav a');
+if (tocLinks?.length) {
+  const disclosure = toc.querySelector('.toc-disclosure');
+  const compact = window.matchMedia('(max-width: 1024px)');
+  const updateDisclosure = () => { disclosure.open = !compact.matches; };
+  compact.addEventListener('change', updateDisclosure);
+  toc.addEventListener('click', (event) => {
+    if (compact.matches && event.target.closest('nav a')) disclosure.open = false;
+  });
+
   const headings = [...document.querySelectorAll('.doc-content h2, .doc-content h3')];
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        tocLinks.forEach((a) => a.classList.remove('toc-active'));
+        tocLinks.forEach((link) => {
+          link.classList.remove('toc-active');
+          link.removeAttribute('aria-current');
+        });
         const active = [...tocLinks].find((a) => a.getAttribute('href') === '#' + entry.target.id);
         if (active) {
           active.classList.add('toc-active');
-          const toc = active.closest('.doc-toc');
-          if (toc) {
+          active.setAttribute('aria-current', 'location');
+          if (!compact.matches) {
             const tocBounds = toc.getBoundingClientRect();
             const linkBounds = active.getBoundingClientRect();
             if (linkBounds.top < tocBounds.top || linkBounds.bottom > tocBounds.bottom) {

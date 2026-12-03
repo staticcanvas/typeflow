@@ -82,6 +82,7 @@ export default [
       'node_modules/**',
       'dist/**',
       'public/**',
+      'public-e2e/**',
       'docs/**',
       'coverage/**',
       'context-source/source_versions/**',

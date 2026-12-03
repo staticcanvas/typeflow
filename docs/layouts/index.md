@@ -15,5 +15,4 @@ TypeFlow is published as `@staticcanvas/typeflow`. It provides interruptible typ
 
 - [npm]({{ site.Params.npm }})
 - [JSR]({{ site.Params.jsr }})
-- [GitLab source]({{ site.Params.repository }})
-- [GitHub mirror]({{ site.Params.github }})
+- [GitHub source]({{ site.Params.repository }})
