@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Migrate TypeFlow to GitHub and polish the docs. ([01035b1](https://github.com/staticcanvas/typeflow/commit/01035b14abfcbfbdea5ecbdfce83b367ee469df3) — @sgkens)
 - Update readme. ([94df645](https://github.com/staticcanvas/typeflow/commit/94df645c012ebaea29aa3c3b159774f28d3efda5) — @sgkens)
 - Removed token variable not needed and replaced token var expression. ([614eff5](https://github.com/staticcanvas/typeflow/commit/614eff53302e90f57ed32d9c3a9973481b580728) — @sgkens)
 - Update npm readme with correct logo parth. ([17a5484](https://github.com/staticcanvas/typeflow/commit/17a5484f6b94a0f14be27769974e78880815a84a) — @sgkens)
@@ -106,12 +107,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add missing guide pages to the sidebar navigation menu. ([c49f7eb](https://github.com/staticcanvas/typeflow/commit/c49f7ebeb9a6ed1f5c7a40e9269e493b35c9fa78) — @sgkens)
 - Slow down word-motion splash slogans to a perceptible pace. ([b7beee5](https://github.com/staticcanvas/typeflow/commit/b7beee59c37f3079c8ffe14c1e75de4f3969fc60) — @sgkens)
 - Align splash slogans with their animation type and fix schema drift. ([0d193b4](https://github.com/staticcanvas/typeflow/commit/0d193b4c4b76f756c39ed6834d3e52e5b98c444e) — @sgkens)
-
-## [0.27.0]
-
-> 2026-08-23
-
-- No release-note commits were found in the selected range.
 
 ## [0.27.0-snapshot]
 

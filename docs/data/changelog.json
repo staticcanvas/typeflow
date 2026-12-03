@@ -11,7 +11,7 @@
       "version": "unreleased",
       "date": null,
       "from": "v0.34.1-release",
-      "to": "701caf2c196235e867cb50f509d433a627fd67ca",
+      "to": "01035b14abfcbfbdea5ecbdfce83b367ee469df3",
       "entries": [
         {
           "category": "Added",
@@ -94,8 +94,8 @@
           }
         }
       ],
-      "included": 15,
-      "excluded_non_version_bump": 10
+      "included": 16,
+      "excluded_non_version_bump": 11
     },
     {
       "version": "0.34.1-release",
@@ -126,7 +126,7 @@
     {
       "version": "0.34.0-release",
       "date": "2026-09-07",
-      "from": "v0.27.0",
+      "from": "v0.27.0-snapshot",
       "to": "8ab10e147eaa954c06a2d3a4008deb14023468ed",
       "entries": [
         {
@@ -356,15 +356,6 @@
       ],
       "included": 47,
       "excluded_non_version_bump": 33
-    },
-    {
-      "version": "0.27.0",
-      "date": "2026-08-23",
-      "from": "v0.27.0-snapshot",
-      "to": "ef66e63763e31a3f2fdc456e07db6aad03470e70",
-      "entries": [],
-      "included": 0,
-      "excluded_non_version_bump": 0
     },
     {
       "version": "0.27.0-snapshot",

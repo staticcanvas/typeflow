@@ -10,6 +10,7 @@ Generated from `v0.34.1-release..HEAD` for TypeFlow.
 
 ### Changed
 
+- Migrate TypeFlow to GitHub and polish the docs. ([01035b1](https://github.com/staticcanvas/typeflow/commit/01035b14abfcbfbdea5ecbdfce83b367ee469df3) — @sgkens)
 - Update readme. ([94df645](https://github.com/staticcanvas/typeflow/commit/94df645c012ebaea29aa3c3b159774f28d3efda5) — @sgkens)
 - Removed token variable not needed and replaced token var expression. ([614eff5](https://github.com/staticcanvas/typeflow/commit/614eff53302e90f57ed32d9c3a9973481b580728) — @sgkens)
 - Update npm readme with correct logo parth. ([17a5484](https://github.com/staticcanvas/typeflow/commit/17a5484f6b94a0f14be27769974e78880815a84a) — @sgkens)
