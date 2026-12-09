@@ -10,8 +10,26 @@
     {
       "version": "unreleased",
       "date": null,
+      "from": "v0.36.0-snapshot",
+      "to": "d9f314f7b5d883aceb844b92802b878deb4c4f86",
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.36.0-snapshot",
+      "date": "2026-12-10",
+      "from": "v0.36.0-release",
+      "to": "2de2950c7d607279e854523fe24150344aad55c3",
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.36.0-release",
+      "date": "2026-12-10",
       "from": "v0.35.0-release",
-      "to": "8f1d4f922d3c3cbb7385c90efe801c3c6fb8c3ac",
+      "to": "ba91ec8fe6aee6295e6d7c1b54042c70ba2f2751",
       "entries": [
         {
           "category": "Fixed",
@@ -62,8 +80,8 @@
           }
         }
       ],
-      "included": 12,
-      "excluded_non_version_bump": 9
+      "included": 13,
+      "excluded_non_version_bump": 10
     },
     {
       "version": "0.35.0-release",
