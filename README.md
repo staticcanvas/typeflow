@@ -355,7 +355,7 @@ TypeFlow does not ship an Angular-specific factory. Angular applications can use
 
 ## Companion Extensions
 
-TypeFlow keeps its zero-dependency core below a 10.25 KiB gzip budget. Seven optional companion extensions provide additional capabilities:
+TypeFlow keeps its zero-dependency core below a 10.25 KiB gzip budget. Eight optional companion extensions provide additional capabilities:
 
 | Package Subpath                    | Module Name         | Description                                                                                                                                                                 |
 | :--------------------------------- | :------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -366,6 +366,7 @@ TypeFlow keeps its zero-dependency core below a 10.25 KiB gzip budget. Seven opt
 | `@staticcanvas/typeflow/keystroke` | `TypeFlowKeystroke` | Human typing simulation: QWERTY physical finger travel distance, thought pauses, and realistic typo injection with auto-correction backspaces.                              |
 | `@staticcanvas/typeflow/extchars`  | `TypeFlowExtChars`  | Extended Unicode glyph presets for decrypt effects: Egyptian Hieroglyphs, Runic, Ogham, Coptic, Katakana, Box-Drawing, and Braille.                                         |
 | `@staticcanvas/typeflow/caret`     | `Caret`             | Persistent, editable cursor bound to an element's text: `jump()`/`move()` reposition it, `deleteChar()`/`deleteWord()` edit at that position, `insert()` types new text in. |
+| `@staticcanvas/typeflow/stats`     | `TypeFlowStats`     | Performant in-place numerical & statistical animations with `Intl.NumberFormat`, shared rAF scheduling, pooled visibility triggers, live updates, and group orchestration.  |
 
 ```javascript
 // Example: Metrics HUD + Procedural Web Audio

@@ -28,18 +28,38 @@ weight: 6
 TypeFlow keeps its zero-dependency core below a 10.25 KiB gzip budget. Optional capabilities are published as modular companion extensions.
 
 ```mermaid
-graph LR
-    A["Core Engine: @staticcanvas/typeflow"] --> B["@staticcanvas/typeflow/metrics"]
-    A --> C["@staticcanvas/typeflow/debug"]
-    A --> D["@staticcanvas/typeflow/webaudio"]
-    A --> E["@staticcanvas/typeflow/keystroke"]
-    A --> F["@staticcanvas/typeflow/extchars"]
-    A --> G["@staticcanvas/typeflow/caret"]
+flowchart TD
+    Core["@staticcanvas/typeflow (Core Engine)"]
+
+    subgraph Diagnostics["Diagnostics & Telemetry"]
+        direction TB
+        Metrics["/metrics — Performance HUD"]
+        Debug["/debug — LogCAD & Tracing"]
+    end
+
+    subgraph Typing["Typing & Audio"]
+        direction TB
+        WebAudio["/webaudio — Procedural Synth"]
+        Keystroke["/keystroke — Humanized Rhythm"]
+        ExtChars["/extchars — Unicode Charsets"]
+    end
+
+    subgraph Interactive["Interactive & Numerical"]
+        direction TB
+        Caret["/caret — Editable Cursor"]
+        Stats["/stats — Numerical Animations"]
+    end
+
+    Core --> Diagnostics
+    Core --> Typing
+    Core --> Interactive
 ```
 
 ---
 
-## 1. Performance Metrics HUD (`@staticcanvas/typeflow/metrics`)
+## 1. Performance Metrics HUD
+
+> Package: `@staticcanvas/typeflow/metrics`
 
 The `TypeFlowMetrics` extension mounts an accessible, zero-CLS floating diagnostic HUD badge in the viewport.
 
@@ -71,7 +91,9 @@ console.log('Lifetime characters typed:', stats.totalTyped);
 
 ---
 
-## 2. Telemetry & LogCAD Debugging (`@staticcanvas/typeflow/debug`)
+## 2. Telemetry & LogCAD Debugging
+
+> Package: `@staticcanvas/typeflow/debug`
 
 The `TypeFlowDebug` extension connects TypeFlow's animation lifecycle to `@staticcanvas/logcad` or styled console groups.
 
@@ -93,7 +115,9 @@ TypeFlowDebug.trace(ctrl, 'Hero Headline');
 
 ---
 
-## 3. Procedural Web Audio (`@staticcanvas/typeflow/webaudio`)
+## 3. Procedural Web Audio
+
+> Package: `@staticcanvas/typeflow/webaudio`
 
 Synthesizes high-fidelity, zero-asset mechanical switch clicks, vintage teletype strikes, and cyber synths in real time using the native Web Audio API.
 
@@ -146,7 +170,9 @@ teardown. Use `action: 'erase'` to select a preset's correction envelope.
 
 ---
 
-## 4. Humanized Keystroke Dynamics (`@staticcanvas/typeflow/keystroke`)
+## 4. Humanized Keystroke Dynamics
+
+> Package: `@staticcanvas/typeflow/keystroke`
 
 Simulates realistic human typing by modeling physical QWERTY finger travel distance, clause thought pauses, fatigue deceleration, and realistic typo injection with auto-correction backspaces.
 
@@ -168,7 +194,9 @@ const actions = TypeFlowKeystroke.humanize('Fast, resilient, zero dependencies.'
 
 ---
 
-## 5. Extended Unicode Charsets (`@staticcanvas/typeflow/extchars`)
+## 5. Extended Unicode Charsets
+
+> Package: `@staticcanvas/typeflow/extchars`
 
 Extends TypeFlow's scramble reveals with hundreds of specialized glyphs across ancient scripts, mathematics, and cyber glitch presets.
 
@@ -201,7 +229,9 @@ const customPool = TypeFlowExtChars.combineCharsets('runic', 'katakana', 'mathSy
 
 ---
 
-## 6. Interactive Caret (`@staticcanvas/typeflow/caret`)
+## 6. Interactive Caret
+
+> Package: `@staticcanvas/typeflow/caret`
 
 `TypeFlowCaret` is a persistent, editable cursor bound to an element's text. Unlike `TypeFlow.type()`/`erase()`, which run once from start to finish, a caret stays around: `jump()`/`move()` reposition it instantly, `deleteChar()`/`deleteWord()` edit at that position, and `insert()` types new text in with the usual character-by-character animation.
 
@@ -230,3 +260,51 @@ It's a standalone, zero-dependency module — it does not import the core engine
 | `destroy()` | Stops any in-flight `insert()` and clears the blink interval. |
 
 `caret.text`, `caret.position`, and `caret.length` expose the current plain text, caret index, and total grapheme count. Every mutating method returns the caret instance, so calls can be chained.
+
+---
+
+## 7. Statistical & Numerical Animations
+
+> Package: `@staticcanvas/typeflow/stats`
+
+`TypeFlowStats` provides performant, presentation-agnostic, in-place numerical interpolation for dashboards, KPI cards, hero panels, and live telemetry — with zero impact on the core TypeFlow bundle.
+
+### Installation & Usage
+
+```javascript
+import { TypeFlowStats, Stat } from '@staticcanvas/typeflow/stats';
+
+// One-shot animated counter with native Intl.NumberFormat localization
+const ctrl = TypeFlowStats.animate('#revenue', 48250.75, {
+  from: 0,
+  duration: 1200,
+  format: 'currency',
+  currency: 'USD',
+  decimals: 2,
+  trigger: 'visible-once',
+});
+
+// Stateful live-updating metric (smoothly transitions from the current displayed value)
+const users = Stat('#active-users', {
+  value: 1200,
+  updateStrategy: 'interrupt', // 'interrupt' | 'queue' | 'instant'
+});
+users.update(1485);
+
+// Grouped dashboard orchestration with shared config & data-tf-* overrides
+const panel = TypeFlowStats.group('#kpi-grid', {
+  selector: '[data-tf-stat]',
+  mode: 'staggered',          // 'simultaneous' | 'sequential' | 'staggered'
+  stagger: 90,
+  staggerDirection: 'forward', // 'forward' | 'reverse' | 'center' | 'random'
+  trigger: 'visible-once',
+});
+```
+
+### Key Capabilities
+- **Shared Frame Scheduler**: All concurrent counters share a single `requestAnimationFrame` loop that halts automatically when idle, with DOM write deduplication when formatted text has not changed.
+- **Pooled Visibility Triggers**: Reuses one `IntersectionObserver` per `(threshold, rootMargin)` pair across all tiles, supporting `immediate`, `visible`, `visible-once`, `manual`, `replay`, and `offscreen: 'continue' | 'pause' | 'complete'`.
+- **Localization & Parsing**: Native `Intl.NumberFormat` caching (`decimal`, `currency`, `percent`, `compact`, `locale`, `decimals`, `prefix`, `suffix`, or custom `formatter`) plus automatic inference from existing DOM text and `data-tf-*` attributes.
+- **Live Updates**: Smooth mid-flight retargeting (`interrupt`), bounded queues (`queue` + `maxQueue`), instant snaps (`instant`), and duplicate-value guards.
+- **Accessibility**: Respects `prefers-reduced-motion: reduce` (renders final values immediately) and suppresses per-frame `aria-live` chatter until completion.
+- **Optional Core Interop**: Call `installStats(TypeFlow, seq)` to attach `TypeFlow.stat()`, `TypeFlow.statGroup()`, and `seq.stat()` without inflating the core bundle.

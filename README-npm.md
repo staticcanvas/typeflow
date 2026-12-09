@@ -188,6 +188,7 @@ TypeFlow.isTyping(target): boolean
 // @staticcanvas/typeflow/webaudio  -> TypeFlowWebAudio, createKeystrokeAudio
 // @staticcanvas/typeflow/keystroke -> TypeFlowKeystroke, calculateKeyDistance
 // @staticcanvas/typeflow/extchars  -> TypeFlowExtChars, getExtendedCharset
+// @staticcanvas/typeflow/stats     -> TypeFlowStats, TypeFlowStat, Stat, installStats
 ```
 
 ---
