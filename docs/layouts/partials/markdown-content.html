@@ -1,4 +1,4 @@
-{{- $version := site.Data.package.version | default site.Params.version -}}
+{{- $version := hugo.Data.package.version | default site.Params.version -}}
 {{- $baseURL := strings.TrimSuffix "/" site.Home.Permalink -}}
 {{- $installBlock := printf "```bash\nnpm install @staticcanvas/typeflow@%s\n# pnpm add @staticcanvas/typeflow@%s\n# npx jsr add @staticcanvas/typeflow@%s\n```" $version $version $version -}}
 {{- $content := .RawContent -}}

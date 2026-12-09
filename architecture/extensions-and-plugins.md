@@ -16,6 +16,7 @@ graph LR
         WebAudio["@staticcanvas/typeflow/webaudio"]
         Keystroke["@staticcanvas/typeflow/keystroke"]
         ExtChars["@staticcanvas/typeflow/extchars"]
+        Stats["@staticcanvas/typeflow/stats"]
     end
 
     Core -.->|Optionally paired with| Metrics
@@ -23,6 +24,7 @@ graph LR
     Core -.->|Optionally paired with| WebAudio
     Core -.->|Optionally paired with| Keystroke
     Core -.->|Optionally paired with| ExtChars
+    Core -.->|Optionally paired with| Stats
 ```
 
 ---
@@ -105,3 +107,12 @@ Supplies extended Unicode glyph sets for themed decrypt and scramble reveals, in
 - `astronomy` (Astronomical symbols)
 - `currency` (Global monetary currency markers)
 - `arrows` (Directional arrows)
+
+---
+
+## 6. `TypeFlowStats` (`@staticcanvas/typeflow/stats`)
+
+Provides presentation-agnostic, in-place numerical interpolation for dashboards, stat cards, and live telemetry without increasing the core bundle size:
+- **Shared Frame Scheduler**: Single `requestAnimationFrame` loop shared across concurrent counters with automatic idle halt and DOM text-write deduplication.
+- **Pooled Visibility Manager**: Reuses `IntersectionObserver` instances per `(threshold, rootMargin)` with `immediate`, `visible`, `visible-once`, `manual`, `replay`, and `offscreen` policies.
+- **Localization & Live Updates**: Cached `Intl.NumberFormat` formatting (`decimal`, `currency`, `percent`, `compact`), mid-flight `interrupt` / bounded `queue` / `instant` live update strategies, and `group()` orchestration (`simultaneous`, `sequential`, `staggered`).

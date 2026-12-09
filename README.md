@@ -95,6 +95,7 @@ TypeFlow delivers zero-dependency text animation with precise frame control, ric
 - **Rotator Pattern & DOM Watcher**: Built-in helper for cyclic word replacements and automated mutation listeners.
 - **Reduced Motion Compliance**: Respects `prefers-reduced-motion` settings automatically.
 - **Interactive Caret**: Standalone, zero-dependency editable cursor (`Caret()`) — `jump()`/`move()` reposition instantly, `deleteChar()`/`deleteWord()` edit in place, `insert()` types new text at the caret position.
+- **Statistical & Numerical Animations**: Optional zero-dependency plugin (`@staticcanvas/typeflow/stats`) for dashboards and live telemetry — in-place numeric interpolation, cached `Intl.NumberFormat` localization, shared rAF scheduling, pooled visibility triggers, live mid-flight updates, and staggered/sequential group orchestration.
 - **Framework Integrations**: First-class runtime adapters for React (`createTypeFlowReact`), Vue (`createTypeFlowVue`), Svelte (`createTypeFlowSvelte`), Solid.js (`createTypeFlowSolid`), and Alpine.js (`createTypeFlowAlpine`), plus native Web Components and framework-friendly Astro usage.
 
 ## **Installation**
@@ -355,7 +356,7 @@ TypeFlow does not ship an Angular-specific factory. Angular applications can use
 
 ## Companion Extensions
 
-TypeFlow keeps its zero-dependency core below a 10.25 KiB gzip budget. Seven optional companion extensions provide additional capabilities:
+TypeFlow keeps its zero-dependency core below a 10.25 KiB gzip budget. Eight optional companion extensions provide additional capabilities:
 
 | Package Subpath                    | Module Name         | Description                                                                                                                                                                 |
 | :--------------------------------- | :------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -366,6 +367,7 @@ TypeFlow keeps its zero-dependency core below a 10.25 KiB gzip budget. Seven opt
 | `@staticcanvas/typeflow/keystroke` | `TypeFlowKeystroke` | Human typing simulation: QWERTY physical finger travel distance, thought pauses, and realistic typo injection with auto-correction backspaces.                              |
 | `@staticcanvas/typeflow/extchars`  | `TypeFlowExtChars`  | Extended Unicode glyph presets for decrypt effects: Egyptian Hieroglyphs, Runic, Ogham, Coptic, Katakana, Box-Drawing, and Braille.                                         |
 | `@staticcanvas/typeflow/caret`     | `Caret`             | Persistent, editable cursor bound to an element's text: `jump()`/`move()` reposition it, `deleteChar()`/`deleteWord()` edit at that position, `insert()` types new text in. |
+| `@staticcanvas/typeflow/stats`     | `TypeFlowStats`     | Performant in-place numerical & statistical animations with `Intl.NumberFormat`, shared rAF scheduling, pooled visibility triggers, live updates, and group orchestration.  |
 
 ```javascript
 // Example: Metrics HUD + Procedural Web Audio
@@ -378,6 +380,30 @@ TypeFlowMetrics.mount({ position: 'bottom-right' });
 TypeFlow.type('#terminal', 'System diagnostics active.', {
   audio: createKeystrokeAudio('mechanical-blue'),
   speed: 35,
+});
+
+// Example: Statistical & Numerical Animations (@staticcanvas/typeflow/stats)
+import { TypeFlowStats, Stat } from '@staticcanvas/typeflow/stats';
+
+// One-shot localized counter triggered when visible
+TypeFlowStats.animate('#revenue', 48250.75, {
+  format: 'currency',
+  currency: 'USD',
+  decimals: 2,
+  duration: 1200,
+  trigger: 'visible-once',
+});
+
+// Live-updating dashboard metric (smoothly transitions from current displayed value)
+const activeUsers = Stat('#active-users', { value: 1200, updateStrategy: 'interrupt' });
+activeUsers.update(1485);
+
+// Staggered KPI grid with shared config + per-element data-tf-* overrides
+TypeFlowStats.group('#kpi-grid', {
+  selector: '[data-tf-stat]',
+  mode: 'staggered',
+  stagger: 90,
+  trigger: 'visible-once',
 });
 ```
 

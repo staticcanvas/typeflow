@@ -1,6 +1,6 @@
-{{- with site.Data.releases.versions }}
+{{- with hugo.Data.releases.versions }}
   {{- range . }}
-    <details{{ if eq .tag (index site.Data.releases.versions 0).tag }} open{{ end }}>
+    <details{{ if eq .tag (index hugo.Data.releases.versions 0).tag }} open{{ end }}>
       <summary>{{ .tag }}</summary>
       <p><a href="{{ .release_url }}">View release notes on GitHub</a></p>
       <ul>

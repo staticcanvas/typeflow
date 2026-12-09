@@ -3,7 +3,7 @@
   index.html — Home / landing page.
   Renders inside .main-content within the .page-body grid (sidebar included).
 */}}
-{{ $version := site.Data.package.version | default site.Params.version }}
+{{ $version := hugo.Data.package.version | default site.Params.version }}
 <div class="home-page">
 
   <section class="home-hero" aria-labelledby="hero-heading">
@@ -28,12 +28,12 @@
     <div class="hero-install-container">
       <div class="hero-install-tabs code-tabs" data-code-tabs>
         <div class="code-tab-list" role="tablist" aria-label="Installation options">
-          {{ range $index, $install := site.Data.terminalInstalls }}
+          {{ range $index, $install := hugo.Data.terminalInstalls }}
             <button type="button" role="tab" id="hero-tab-{{ .name }}" aria-controls="hero-panel-{{ .name }}" aria-selected="{{ eq $index 0 }}" data-code-tab="{{ .name }}"{{ if $index }} tabindex="-1"{{ end }}>{{ .name }}</button>
           {{ end }}
           <button type="button" role="tab" id="hero-tab-cdn" aria-controls="hero-panel-cdn" aria-selected="false" data-code-tab="cdn" tabindex="-1">jsDelivr</button>
         </div>
-        {{ range $index, $install := site.Data.terminalInstalls }}
+        {{ range $index, $install := hugo.Data.terminalInstalls }}
           <div class="hero-tab-panel" role="tabpanel" id="hero-panel-{{ .name }}" aria-labelledby="hero-tab-{{ .name }}" data-code-panel="{{ .name }}"{{ if $index }} hidden{{ end }}>
             <span class="hero-install-prompt" aria-hidden="true">$</span>
             <code>{{ .command }}</code>
@@ -52,7 +52,7 @@
       <div class="hero-demos">
         <section class="hero-preview" aria-labelledby="hero-preview-heading">
           <h2 id="hero-preview-heading">Animation preview</h2>
-          {{ $slogans := site.Data.splashSlogans }}
+          {{ $slogans := hugo.Data.splashSlogans }}
           {{ $initial := index $slogans 0 }}
           <div class="hero-slogan-wrapper">
             {{ range $slogans }}
@@ -69,7 +69,7 @@
           <button class="terminal-pause" type="button" data-rolodex-pause aria-label="Pause installation rotation" aria-pressed="false">Pause</button>
         </div>
         <div class="terminal-slides">
-          {{ range $index, $entry := site.Data.terminalInstalls }}
+          {{ range $index, $entry := hugo.Data.terminalInstalls }}
           <div class="terminal-slide terminal-body" data-rolodex-slide data-label="{{ .name }}" data-example="{{ .name }}" {{ if $index }}inert aria-hidden="true"{{ end }}>
             <span class="prompt" aria-hidden="true">$</span><code>{{ .command }}</code>
           </div>
@@ -82,12 +82,12 @@
           <span class="terminal-title">app.js</span>
           <span class="terminal-manager" data-rolodex-label>ESM</span>
           <button class="terminal-pause" type="button" data-rolodex-pause aria-label="Pause usage rotation" aria-pressed="false">Pause</button>
-          {{ with index (site.Data.terminalUsage) 0 }}
+          {{ with index (hugo.Data.terminalUsage) 0 }}
           <button class="hero-copy-btn terminal-copy" type="button" data-rolodex-copy data-copy="{{ replace .code "VERSION" $version }}" aria-label="Copy usage example">Copy</button>
           {{ end }}
         </div>
         <div class="terminal-slides">
-          {{ range $index, $entry := site.Data.terminalUsage }}
+          {{ range $index, $entry := hugo.Data.terminalUsage }}
           <div class="terminal-slide terminal-code" data-rolodex-slide data-label="{{ .label }}" data-example="{{ .id }}" {{ if $index }}inert aria-hidden="true"{{ end }}>
             {{ highlight (replace .code "VERSION" $version) "javascript" "noClasses=false, lineNos=false" }}
             <p class="terminal-note">{{ .note }}</p>
@@ -96,7 +96,7 @@
         </div>
       </section>
     </div>
-    {{ with site.Data.splashSlogans }}
+    {{ with hugo.Data.splashSlogans }}
     <script id="splash-slogans-data" type="application/json">{{ . | jsonify | safeJS }}</script>
     {{ end }}
   </section>
@@ -106,47 +106,59 @@
     <div class="overview-copy">
 
       <h2 id="animation-overview-heading">Animation options</h2>
-      <p>Configure reveal and erase styles, timing, cursors, and sequences.</p>
+      <p>Configure <a href="{{ "guides/reveal-erase-caret-index/#reveal-styles-typestyle" | relURL }}">reveal</a> and <a href="{{ "guides/reveal-erase-caret-index/#erase-styles-erasestyle" | relURL }}">erase</a> styles, <a href="{{ "api/#typeflowconfig-options" | relURL }}">timing</a>, <a href="{{ "guides/reveal-erase-caret-index/#caret-operations" | relURL }}">cursors</a>, and <a href="{{ "guides/sequences/" | relURL }}">sequences</a>.</p>
       <a class="text-link" href="{{ "guides/reveal-erase-caret-index/" | relURL }}">Browse effects <i data-lucide="arrow-right"></i></a>
     </div>
     <div class="overview-grid">
       <article class="overview-card overview-card--reveal">
         <div class="overview-icon" aria-hidden="true"><i data-lucide="scan-text"></i></div>
         <div>
-          <h3>Reveal styles</h3>
-          <p>Type by character or word, dissolve a trailing edge, or place words through spatial motion.</p>
+          <h3><a href="{{ "guides/reveal-erase-caret-index/#reveal-styles-typestyle" | relURL }}">Reveal styles</a></h3>
+          <p>Type by <a href="{{ "guides/reveal-erase-caret-index/#char" | relURL }}">character</a> or <a href="{{ "guides/reveal-erase-caret-index/#word" | relURL }}">word</a>, dissolve a <a href="{{ "guides/reveal-erase-caret-index/#fade-trail" | relURL }}">trailing edge</a>, or place words through <a href="{{ "guides/erase-styles/#spatial-word-motion-reveal--erase-float-in--zoom-in-space" | relURL }}">spatial motion</a>.</p>
           <ul class="overview-tags" aria-label="Reveal configuration examples">
-            <li>char</li><li>word</li><li>fade-trail</li><li>zoom-in-space</li>
+            <li><a href="{{ "guides/reveal-erase-caret-index/#char" | relURL }}">char</a></li>
+            <li><a href="{{ "guides/reveal-erase-caret-index/#word" | relURL }}">word</a></li>
+            <li><a href="{{ "guides/reveal-erase-caret-index/#fade-trail" | relURL }}">fade-trail</a></li>
+            <li><a href="{{ "guides/reveal-erase-caret-index/#zoom-in-space" | relURL }}">zoom-in-space</a></li>
           </ul>
         </div>
       </article>
       <article class="overview-card overview-card--erase">
         <div class="overview-icon" aria-hidden="true"><i data-lucide="eraser"></i></div>
         <div>
-          <h3>Erase styles</h3>
-          <p>Backspace from either edge, collapse toward the center, fade, scramble, or remove instantly.</p>
+          <h3><a href="{{ "guides/reveal-erase-caret-index/#erase-styles-erasestyle" | relURL }}">Erase styles</a></h3>
+          <p>Backspace from <a href="{{ "guides/reveal-erase-caret-index/#end" | relURL }}">either</a> <a href="{{ "guides/reveal-erase-caret-index/#start" | relURL }}">edge</a>, collapse toward the <a href="{{ "guides/reveal-erase-caret-index/#center" | relURL }}">center</a>, <a href="{{ "guides/reveal-erase-caret-index/#fade" | relURL }}">fade</a>, <a href="{{ "guides/reveal-erase-caret-index/#scramble-1" | relURL }}">scramble</a>, or remove <a href="{{ "guides/reveal-erase-caret-index/#instant" | relURL }}">instantly</a>.</p>
           <ul class="overview-tags" aria-label="Erase configuration examples">
-            <li>end</li><li>start</li><li>center</li><li>fade</li>
+            <li><a href="{{ "guides/reveal-erase-caret-index/#end" | relURL }}">end</a></li>
+            <li><a href="{{ "guides/reveal-erase-caret-index/#start" | relURL }}">start</a></li>
+            <li><a href="{{ "guides/reveal-erase-caret-index/#center" | relURL }}">center</a></li>
+            <li><a href="{{ "guides/reveal-erase-caret-index/#fade" | relURL }}">fade</a></li>
           </ul>
         </div>
       </article>
       <article class="overview-card overview-card--control">
         <div class="overview-icon" aria-hidden="true"><i data-lucide="sliders-horizontal"></i></div>
         <div>
-          <h3>Timing and cursors</h3>
-          <p>Adjust cadence, direction, stagger, distance, depth, easing, cursors, and reduced-motion behavior.</p>
+          <h3><a href="{{ "api/#typeflowconfig-options" | relURL }}">Timing and cursors</a></h3>
+          <p>Adjust <a href="{{ "api/#options-breakdown" | relURL }}">cadence</a>, <a href="{{ "guides/erase-styles/#reveal-directions" | relURL }}">direction</a>, <a href="{{ "api/#typeflowstaggertargets-texts-config" | relURL }}">stagger</a>, distance, depth, easing, <a href="{{ "guides/reveal-erase-caret-index/#caret-operations" | relURL }}">cursors</a>, and <a href="{{ "guides/accessibility/#reduced-motion-compliance" | relURL }}">reduced-motion</a> behavior.</p>
           <ul class="overview-tags" aria-label="Motion configuration examples">
-            <li>speed</li><li>wordStagger</li><li>easing</li><li>naturalCadence</li>
+            <li><a href="{{ "api/#typeflowconfig-options" | relURL }}">speed</a></li>
+            <li><a href="{{ "api/#options-breakdown" | relURL }}">wordStagger</a></li>
+            <li><a href="{{ "api/#typeflowconfig-options" | relURL }}">easing</a></li>
+            <li><a href="{{ "api/#options-breakdown" | relURL }}">naturalCadence</a></li>
           </ul>
         </div>
       </article>
       <article class="overview-card overview-card--compose">
         <div class="overview-icon" aria-hidden="true"><i data-lucide="workflow"></i></div>
         <div>
-          <h3>Morphing, streaming, and sequences</h3>
-          <p>Morph existing copy, stream live tokens, stagger multiple targets, or pair motion with procedural audio.</p>
+          <h3><a href="{{ "api/#core-engine-methods" | relURL }}">Morphing, streaming, and sequences</a></h3>
+          <p><a href="{{ "api/#typeflowmorphtarget-nexttext-config" | relURL }}">Morph</a> existing copy, <a href="{{ "api/#typeflowstreamtarget-config" | relURL }}">stream</a> live tokens, <a href="{{ "api/#typeflowstaggertargets-texts-config" | relURL }}">stagger</a> multiple targets, or pair motion with <a href="{{ "guides/audio-soundtracks/#1-procedural-web-audio-profiles" | relURL }}">procedural audio</a>.</p>
           <ul class="overview-tags" aria-label="Composed animation examples">
-            <li>morph</li><li>stream</li><li>sequence</li><li>audio</li>
+            <li><a href="{{ "api/#typeflowmorphtarget-nexttext-config" | relURL }}">morph</a></li>
+            <li><a href="{{ "api/#typeflowstreamtarget-config" | relURL }}">stream</a></li>
+            <li><a href="{{ "guides/sequences/#sequence-orchestration" | relURL }}">sequence</a></li>
+            <li><a href="{{ "guides/audio-soundtracks/#1-procedural-web-audio-profiles" | relURL }}">audio</a></li>
           </ul>
         </div>
       </article>
@@ -167,216 +179,204 @@
       <!-- 1: Standard Character Typewriter -->
       <article class="matrix-card" data-matrix-id="char-end">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: char</span>
-            <span class="matrix-badge">eraseStyle: end</span>
-          </div>
+          <h3 class="matrix-card-title">Standard Typewriter</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="char-end" aria-label="Replay Standard Typewriter animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Standard Typewriter</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-1"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { eraseStyle: 'end' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#char" | relURL }}">typeStyle: char</a>
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#end" | relURL }}">eraseStyle: end</a>
+          </div>
         </div>
       </article>
 
       <!-- 2: Word-Level Token Stream -->
       <article class="matrix-card" data-matrix-id="word-word">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: word</span>
-            <span class="matrix-badge">eraseStyle: word</span>
-          </div>
+          <h3 class="matrix-card-title">Word-by-word typing</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="word-word" aria-label="Replay Word-by-word typing animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Word-by-word typing</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-2"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { typeStyle: 'word' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#word" | relURL }}">typeStyle: word</a>
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#word-fade-1" | relURL }}">eraseStyle: word</a>
+          </div>
         </div>
       </article>
 
       <!-- 3: Trailing Fade Reveal & Erase -->
       <article class="matrix-card" data-matrix-id="fade-trail">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: fade-trail</span>
-            <span class="matrix-badge">eraseStyle: fade-trail</span>
-          </div>
+          <h3 class="matrix-card-title">Trailing Fade Gradient</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="fade-trail" aria-label="Replay Trailing Fade animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Trailing Fade Gradient</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-3"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { typeStyle: 'fade-trail' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#fade-trail" | relURL }}">typeStyle: fade-trail</a>
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#fade-trail-1" | relURL }}">eraseStyle: fade-trail</a>
+          </div>
         </div>
       </article>
 
       <!-- 4: Cyber Matrix Decrypt -->
       <article class="matrix-card" data-matrix-id="scramble-matrix">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: scramble</span>
-            <span class="matrix-badge">charset: matrix</span>
-          </div>
+          <h3 class="matrix-card-title">Matrix character scramble</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="scramble-matrix" aria-label="Replay Matrix character scramble animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Matrix character scramble</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-4"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { typeStyle: 'scramble' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#scramble" | relURL }}">typeStyle: scramble</a>
+            <a class="matrix-badge" href="{{ "api/#options-breakdown" | relURL }}">charset: matrix</a>
+          </div>
         </div>
       </article>
 
       <!-- 5: Center Outward Expansion -->
       <article class="matrix-card" data-matrix-id="direction-center">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">direction: center</span>
-            <span class="matrix-badge">eraseStyle: center</span>
-          </div>
+          <h3 class="matrix-card-title">Center Expansion &amp; Shrink</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="direction-center" aria-label="Replay Center Expansion animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Center Expansion &amp; Shrink</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-5"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { direction: 'center' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/erase-styles/#center-outward-reveal-direction-center" | relURL }}">direction: center</a>
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#center" | relURL }}">eraseStyle: center</a>
+          </div>
         </div>
       </article>
 
       <!-- 6: Right-to-Left Reverse Stream -->
       <article class="matrix-card" data-matrix-id="direction-right">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">direction: right</span>
-            <span class="matrix-badge">eraseStyle: start</span>
-          </div>
+          <h3 class="matrix-card-title">Reverse RTL Typing</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="direction-right" aria-label="Replay Reverse RTL animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Reverse RTL Typing</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-6"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { direction: 'right' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/erase-styles/#reveal-directions" | relURL }}">direction: right</a>
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#start" | relURL }}">eraseStyle: start</a>
+          </div>
         </div>
       </article>
 
       <!-- 7: Smart Diff Morphing -->
       <article class="matrix-card" data-matrix-id="morph-smart">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: morph</span>
-            <span class="matrix-badge">TypeFlow.morph()</span>
-          </div>
+          <h3 class="matrix-card-title">Text morphing</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="morph-smart" aria-label="Replay Smart Diff Morph animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Text morphing</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-7"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.morph(el, newCandidate)</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "api/#typeflowmorphtarget-nexttext-config" | relURL }}">typeStyle: morph</a>
+            <a class="matrix-badge" href="{{ "api/#typeflowmorphtarget-nexttext-config" | relURL }}">TypeFlow.morph()</a>
+          </div>
         </div>
       </article>
 
       <!-- 8: Runic & Ancient Glyphs -->
       <article class="matrix-card" data-matrix-id="scramble-runes">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: scramble</span>
-            <span class="matrix-badge">charset: runic</span>
-          </div>
+          <h3 class="matrix-card-title">Runic character scramble</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="scramble-runes" aria-label="Replay Runic animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Runic character scramble</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-8"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { scrambleCharset: 'runic' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#scramble" | relURL }}">typeStyle: scramble</a>
+            <a class="matrix-badge" href="{{ "guides/extensions/#5-extended-unicode-charsets" | relURL }}">charset: runic</a>
+          </div>
         </div>
       </article>
 
       <!-- 9: Natural Human Cadence -->
       <article class="matrix-card" data-matrix-id="natural-cadence">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: natural</span>
-            <span class="matrix-badge">naturalCadence: true</span>
-          </div>
+          <h3 class="matrix-card-title">Natural Human Cadence</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="natural-cadence" aria-label="Replay Natural Cadence animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Natural Human Cadence</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-9"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { naturalCadence: true })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/extensions/#4-humanized-keystroke-dynamics" | relURL }}">typeStyle: natural</a>
+            <a class="matrix-badge" href="{{ "api/#options-breakdown" | relURL }}">naturalCadence: true</a>
+          </div>
         </div>
       </article>
 
       <!-- 10: Instant reset -->
       <article class="matrix-card" data-matrix-id="instant-reset">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: char</span>
-            <span class="matrix-badge">eraseStyle: instant</span>
-          </div>
+          <h3 class="matrix-card-title">Instant reset</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="instant-reset" aria-label="Replay Instant Reset animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Instant reset</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-10"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.erase(el, { eraseStyle: 'instant' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#char" | relURL }}">typeStyle: char</a>
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#instant" | relURL }}">eraseStyle: instant</a>
+          </div>
         </div>
       </article>
 
       <!-- 11: Hieroglyphic Scramble Decrypt -->
       <article class="matrix-card" data-matrix-id="scramble-hieroglyphs">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: scramble</span>
-            <span class="matrix-badge">charset: hieroglyphs</span>
-          </div>
+          <h3 class="matrix-card-title">Hieroglyph character scramble</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="scramble-hieroglyphs" aria-label="Replay Hieroglyphic animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Hieroglyph character scramble</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-11"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.type(el, text, { scrambleGlyphs: '𓀀𓀁𓀂𓀃𓀄𓀅𓀆𓀇' })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "guides/reveal-erase-caret-index/#scramble" | relURL }}">typeStyle: scramble</a>
+            <a class="matrix-badge" href="{{ "guides/extensions/#5-extended-unicode-charsets" | relURL }}">charset: hieroglyphs</a>
+          </div>
         </div>
       </article>
 
       <!-- 12: Staggered Multi-Line Cascade -->
       <article class="matrix-card" data-matrix-id="stagger-engine">
         <div class="matrix-card-header">
-          <div class="matrix-card-meta">
-            <span class="matrix-badge">typeStyle: stagger</span>
-            <span class="matrix-badge">stagger: 220ms</span>
-          </div>
+          <h3 class="matrix-card-title">Staggered targets</h3>
           <button type="button" class="matrix-replay-btn" data-matrix-replay="stagger-engine" aria-label="Replay Staggered targets animation"><i data-lucide="play"></i></button>
         </div>
-        <h3 class="matrix-card-title">Staggered targets</h3>
         <div class="matrix-stage-wrap">
           <div class="matrix-stage" id="matrix-stage-12"></div>
         </div>
         <div class="matrix-card-footer">
-          <code>TypeFlow.stagger(elements, lines, { stagger: 220 })</code>
+          <div class="matrix-card-meta">
+            <a class="matrix-badge" href="{{ "api/#typeflowstaggertargets-texts-config" | relURL }}">typeStyle: stagger</a>
+            <a class="matrix-badge" href="{{ "api/#typeflowstaggertargets-texts-config" | relURL }}">stagger: 220ms</a>
+          </div>
         </div>
       </article>
     </div>
@@ -387,12 +387,59 @@
       <h2 id="guides-heading">Guides</h2>
       <a class="text-link" href="{{ "guides/" | relURL }}">View all guides <i data-lucide="arrow-right"></i></a>
     </div>
+    {{ $guideCards := slice
+      (dict "path" "guides/sequences" "icon" "workflow" "links" (slice
+        (dict "label" "Orchestration" "anchor" "#sequence-orchestration")
+        (dict "label" "Step helpers" "anchor" "#step-helper-reference")
+        (dict "label" "Config" "anchor" "#sequence-configuration")
+      ))
+      (dict "path" "guides/framework-adapters" "icon" "blocks" "links" (slice
+        (dict "label" "React" "anchor" "#react-adapter")
+        (dict "label" "Vue" "anchor" "#vue-3-adapter")
+        (dict "label" "Svelte" "anchor" "#svelte-adapter-action")
+        (dict "label" "Solid" "anchor" "#solidjs-adapter")
+        (dict "label" "Alpine" "anchor" "#alpinejs-adapter-directive")
+      ))
+      (dict "path" "guides/html-sanitization" "icon" "shield-check" "links" (slice
+        (dict "label" "Safe HTML" "anchor" "#safe-html-typing")
+        (dict "label" "Allowlist" "anchor" "#allowlist--attribute-filtering")
+        (dict "label" "Custom hook" "anchor" "#custom-sanitizer-hook")
+      ))
+      (dict "path" "guides/accessibility" "icon" "accessibility" "links" (slice
+        (dict "label" "Reduced motion" "anchor" "#reduced-motion-compliance")
+        (dict "label" "ARIA live" "anchor" "#aria-live-regions")
+      ))
+      (dict "path" "guides/extensions" "icon" "puzzle" "links" (slice
+        (dict "label" "Stats" "anchor" "#7-statistical--numerical-animations")
+        (dict "label" "Caret" "anchor" "#6-interactive-caret")
+        (dict "label" "Metrics" "anchor" "#1-performance-metrics-hud")
+        (dict "label" "Web Audio" "anchor" "#3-procedural-web-audio")
+      ))
+      (dict "path" "guides/audio-soundtracks" "icon" "volume-2" "links" (slice
+        (dict "label" "Web Audio" "anchor" "#1-procedural-web-audio-profiles")
+        (dict "label" "Callbacks" "anchor" "#2-custom-keystroke-audio-callbacks")
+        (dict "label" "MP3 sync" "anchor" "#3-synchronized-mp3-soundtrack-playback")
+      ))
+    }}
     <div class="feature-grid">
-      {{ range slice "guides/sequences" "guides/framework-adapters" "guides/html-sanitization" "guides/accessibility" "guides/extensions" "guides/audio-soundtracks" }}
-        {{ with site.GetPage . }}
+      {{ range $guideCards }}
+        {{ $card := . }}
+        {{ with site.GetPage $card.path }}
+          {{ $pageUrl := .RelPermalink }}
           <article class="feature-card">
-            <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
+            <div class="feature-card-head">
+              <div class="feature-icon" aria-hidden="true"><i data-lucide="{{ $card.icon }}"></i></div>
+              <h3><a href="{{ $pageUrl }}">{{ .LinkTitle }}</a></h3>
+              <a class="feature-card-arrow" href="{{ $pageUrl }}" aria-label="Open {{ .LinkTitle }} guide"><i data-lucide="arrow-up-right"></i></a>
+            </div>
             {{ with .Description }}<p>{{ . }}</p>{{ end }}
+            {{ with $card.links }}
+              <ul class="feature-links" aria-label="{{ $.LinkTitle }} quick links">
+                {{ range . }}
+                  <li><a href="{{ $pageUrl }}{{ .anchor }}">{{ .label }}</a></li>
+                {{ end }}
+              </ul>
+            {{ end }}
           </article>
         {{ end }}
       {{ end }}
