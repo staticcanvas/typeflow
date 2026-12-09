@@ -9,12 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- rivet:changelog:start -->
 
+- No release-note commits were found in the selected range.
+
+<!-- rivet:changelog:end -->
+
+## [0.36.0-snapshot]
+
+> 2026-12-10
+
+- No release-note commits were found in the selected range.
+
+## [0.36.0-release]
+
+> 2026-12-10
+
 ### Added
 
 - Add statistical and numerical animations extension. ([8e2edc7](https://github.com/staticcanvas/typeflow/commit/8e2edc7f0883804263ea6610f8a98d0683327f26) — @sgkens)
 
 ### Changed
 
+- Update changelog. ([d9f314f](https://github.com/staticcanvas/typeflow/commit/d9f314f7b5d883aceb844b92802b878deb4c4f86) — @sgkens)
 - Document stats and recent features in README.md and README-npm.md. ([8f1d4f9](https://github.com/staticcanvas/typeflow/commit/8f1d4f922d3c3cbb7385c90efe801c3c6fb8c3ac) — @sgkens)
 - Add JSR module and symbol documentation across all entrypoints. ([8cc582b](https://github.com/staticcanvas/typeflow/commit/8cc582b57eff4f27b375964f0d1bbe20bdc33ad3) — @sgkens)
 - Update lockfile semver. ([3c09c6f](https://github.com/staticcanvas/typeflow/commit/3c09c6f52803673020d8704c4c158937e2c523d7) — @sgkens)
@@ -29,8 +44,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Align package-lock.json root version and bundle banners to 0.36.0. ([3b88f14](https://github.com/staticcanvas/typeflow/commit/3b88f148c5a7a54c00c452af53a82ce72f549932) — @sgkens)
 - Migrate deprecated site.Data to hugo.Data for Hugo v0.156+. ([bc7f4f5](https://github.com/staticcanvas/typeflow/commit/bc7f4f55597d010ed1576bb16f9a5e05a358d551) — @sgkens)
-
-<!-- rivet:changelog:end -->
 
 ## [0.35.0-release]
 
