@@ -50,6 +50,7 @@ const expectedExports = [
   './parallel',
   './keystroke',
   './extchars',
+  './stats',
 ];
 const formats = ['js', 'min.js', 'cjs', 'mjs', 'esm.js', 'esm.min.js'];
 const requiredBundles = expectedExports.flatMap((entry) => {

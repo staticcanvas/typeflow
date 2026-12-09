@@ -17,6 +17,7 @@ const MODES = {
   parallel: { suffix: 'Parallel', external: [] },
   keystroke: { suffix: 'Keystroke', external: [] },
   extchars: { suffix: 'ExtChars', external: [] },
+  stats: { suffix: 'Stats', external: [] },
 };
 const mode = MODES[process.env.npm_config_mode] ? process.env.npm_config_mode : 'metrics';
 const name = `${packageName}-${mode}`;

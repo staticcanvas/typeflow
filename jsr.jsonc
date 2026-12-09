@@ -22,6 +22,7 @@
     "./parallel": "./src/typeflow-parallel.js",
     "./keystroke": "./src/typeflow-keystroke.js",
     "./extchars": "./src/typeflow-extchars.js",
+    "./stats": "./src/typeflow-stats.js",
   },
   // ---------------------------------------------------------
   // PUBLISHING CONTROLS

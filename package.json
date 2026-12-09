@@ -56,6 +56,12 @@
       "require": "./dist/typeflow-extchars.cjs",
       "default": "./dist/typeflow-extchars.js"
     },
+    "./stats": {
+      "types": "./src/typeflow-stats.d.ts",
+      "import": "./dist/typeflow-stats.mjs",
+      "require": "./dist/typeflow-stats.cjs",
+      "default": "./dist/typeflow-stats.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -72,7 +78,7 @@
     "docs:build": "npm run build && hugo --source docs --cleanDestinationDir && npm run docs:index",
     "docs:index": "pagefind --site public",
     "docs:serve": "npm run build && hugo --source docs --cleanDestinationDir && npm run docs:index && hugo server --source docs --buildDrafts --disableFastRender --ignoreCache --noHTTPCache --gc",
-    "build": "vite build && npm_config_mode=metrics vite build --config vite.optional.config.js && npm_config_mode=debug vite build --config vite.optional.config.js && npm_config_mode=caret vite build --config vite.optional.config.js && npm_config_mode=webaudio vite build --config vite.optional.config.js && npm_config_mode=parallel vite build --config vite.optional.config.js && npm_config_mode=keystroke vite build --config vite.optional.config.js && npm_config_mode=extchars vite build --config vite.optional.config.js",
+    "build": "vite build && npm_config_mode=metrics vite build --config vite.optional.config.js && npm_config_mode=debug vite build --config vite.optional.config.js && npm_config_mode=caret vite build --config vite.optional.config.js && npm_config_mode=webaudio vite build --config vite.optional.config.js && npm_config_mode=parallel vite build --config vite.optional.config.js && npm_config_mode=keystroke vite build --config vite.optional.config.js && npm_config_mode=extchars vite build --config vite.optional.config.js && npm_config_mode=stats vite build --config vite.optional.config.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

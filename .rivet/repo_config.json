@@ -82,6 +82,11 @@
         "paths": ["src/typeflow-extchars.js", "src/typeflow-extchars.d.ts"]
       },
       {
+        "name": "stats",
+        "description": "statistical and numerical animations extension",
+        "paths": ["src/typeflow-stats.js", "src/typeflow-stats.d.ts"]
+      },
+      {
         "name": "metrics",
         "description": "performance HUD diagnostic badge",
         "paths": ["src/typeflow-metrics.js", "src/typeflow-metrics.d.ts"]
