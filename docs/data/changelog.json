@@ -11,7 +11,7 @@
       "version": "unreleased",
       "date": null,
       "from": "v0.35.0-release",
-      "to": "d997dba2087287d1b26917016ad5bae3ed551985",
+      "to": "ad5ce524e73f361294423316c43bdfe01615d193",
       "entries": [
         {
           "category": "Fixed",
@@ -46,8 +46,8 @@
           }
         }
       ],
-      "included": 5,
-      "excluded_non_version_bump": 3
+      "included": 7,
+      "excluded_non_version_bump": 5
     },
     {
       "version": "0.35.0-release",

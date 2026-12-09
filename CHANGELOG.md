@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Update semver verion to v0.36.0. ([ad5ce52](https://github.com/staticcanvas/typeflow/commit/ad5ce524e73f361294423316c43bdfe01615d193) — @sgkens)
+- Update release notes changelog. ([f6ba9d6](https://github.com/staticcanvas/typeflow/commit/f6ba9d650a3951d1884ea5664b80f38327107b47) — @sgkens)
 - Polish splash page guides, matrix cards, and anchor navigation. ([d997dba](https://github.com/staticcanvas/typeflow/commit/d997dba2087287d1b26917016ad5bae3ed551985) — @sgkens)
 - Document @staticcanvas/typeflow/stats and refine extensions guide. ([35d9a85](https://github.com/staticcanvas/typeflow/commit/35d9a85f2ca3ce2a7bf1b86f9b8f456b2f4e6581) — @sgkens)
 - Wire @staticcanvas/typeflow/stats into exports, build, and release validation. ([8ebbfe7](https://github.com/staticcanvas/typeflow/commit/8ebbfe74583ee89386009010e0fbd3855aed0edc) — @sgkens)
