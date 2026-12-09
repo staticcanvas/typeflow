@@ -17,6 +17,7 @@
 - **Safe HTML**: Parses structured markup without breaking tags or exposing script vectors.
 - **Intl.Segmenter**: International character cluster and compound emoji safety (`🚀`, `👨‍👩‍👧‍👦`).
 - **Multi-Directional Reveals**: Type left-to-right, right-to-left, or middle-outward (`direction: 'center'`).
+- **Spatial Word-Motion**: Layout-stable `word-fade`, directional `float-in-*`, and depth-scaled `zoom-in-space` word animations.
 - **Directional Erasing**: Backspace (`end`), left-erosion (`start`), inward shrink (`center`), `scramble`, `fade`, or `instant`.
 - **Scramble Charset Presets**: Built-in glyph presets (`matrix`, `blocks`, `ascii`, `ascii-extended`, `binary`, `hex`, `braille`, `runic`, `cyber`).
 - **Procedural Web Audio**: Built-in zero-asset keystrokes (`mechanical`, `beep`, `synth`).
@@ -25,6 +26,8 @@
 - **Animation Presets**: One-line profiles for common styles (`TypeFlow.preset('cyberpunk')`).
 - **CLS Layout Shift Prevention**: Automatic dimension stabilization (`TypeFlow.fit()`).
 - **Sequence Orchestration**: Coordinate multi-step flows with `seq.type`, `seq.erase`, `seq.pause`, `seq.visible`, and `seq.call`.
+- **Interactive Caret**: Persistent editable cursor (`@staticcanvas/typeflow/caret`) with `jump()`, `move()`, `deleteChar()`, `deleteWord()`, and `insert()`.
+- **Statistical & Numerical Animations**: Optional plugin (`@staticcanvas/typeflow/stats`) for animated counters, currency/percent/compact `Intl.NumberFormat`, live updates, pooled visibility triggers, and grouped dashboard orchestration.
 - **Framework Ready**: First-class adapters for React, Vue, Svelte, Solid.js, and Alpine.js, plus native Web Components and Astro client-side integration.
 
 ---
@@ -79,6 +82,33 @@ TypeFlow.sequence([
   seq.erase('#step-1', { eraseStyle: 'center' }),
   seq.type('#step-1', 'Kernel active.'),
 ]);
+```
+
+### Statistical & Numerical Animations (`@staticcanvas/typeflow/stats`)
+
+```javascript
+import { TypeFlowStats, Stat } from '@staticcanvas/typeflow/stats';
+
+// Animated currency counter triggered on first viewport entry
+TypeFlowStats.animate('#revenue', 48250.75, {
+  format: 'currency',
+  currency: 'USD',
+  decimals: 2,
+  duration: 1200,
+  trigger: 'visible-once',
+});
+
+// Stateful live-updating metric
+const users = Stat('#active-users', { value: 1200, updateStrategy: 'interrupt' });
+users.update(1485);
+
+// Grouped dashboard orchestration
+TypeFlowStats.group('#kpi-grid', {
+  selector: '[data-tf-stat]',
+  mode: 'staggered',
+  stagger: 90,
+  trigger: 'visible-once',
+});
 ```
 
 ---
@@ -185,7 +215,9 @@ TypeFlow.isTyping(target): boolean
 // Companion Subpaths:
 // @staticcanvas/typeflow/metrics   -> TypeFlowMetrics
 // @staticcanvas/typeflow/debug     -> TypeFlowDebug
+// @staticcanvas/typeflow/caret     -> TypeFlowCaret, Caret
 // @staticcanvas/typeflow/webaudio  -> TypeFlowWebAudio, createKeystrokeAudio
+// @staticcanvas/typeflow/parallel  -> parallelStep, createParallel, installParallel
 // @staticcanvas/typeflow/keystroke -> TypeFlowKeystroke, calculateKeyDistance
 // @staticcanvas/typeflow/extchars  -> TypeFlowExtChars, getExtendedCharset
 // @staticcanvas/typeflow/stats     -> TypeFlowStats, TypeFlowStat, Stat, installStats
