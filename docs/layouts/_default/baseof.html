@@ -1,4 +1,4 @@
-{{ $version := site.Data.package.version | default site.Params.version }}
+{{ $version := hugo.Data.package.version | default site.Params.version }}
 {{ $runtimeVersion := printf "%s%s%s%s%s%s%s%s%s" (readFile "static/assets/docs.js") (readFile "static/assets/lume-init.js") (readFile "static/webutil/libs/typeflow.esm.js") (readFile "static/webutil/libs/typeflow-metrics.esm.js") (readFile "static/webutil/libs/typeflow-debug.esm.js") (readFile "static/webutil/libs/typeflow-caret.esm.js") (readFile "static/webutil/libs/hawk/hawk.mjs") (readFile "static/webutil/libs/hawk/hawk-theme-typeflow.mjs") (readFile "static/webutil/libs/hawk/hawk-animation-typeflow.mjs") | md5 }}
 {{ $typeflowStyleVersion := readFile "static/assets/typeflow.css" | md5 }}
 {{ $docsStyleVersion := readFile "static/assets/docs.css" | md5 }}

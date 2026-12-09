@@ -1,4 +1,4 @@
-{{- $data := site.Data.changelog -}}
+{{- $data := hugo.Data.changelog -}}
 {{- if and $data (eq (int $data.schema_version) 2) $data.versions -}}
 <div class="changelog-data" data-changelog-schema="{{ $data.schema_version }}" data-changelog-source="{{ $data.source.canonical_record }}">
   {{- range $data.versions }}

@@ -420,7 +420,7 @@
 
       </div>
     </div>
-    {{ with site.Data.playgroundSamples }}
+    {{ with hugo.Data.playgroundSamples }}
     <script id="playground-samples-data" type="application/json">{{ . | jsonify | safeJS }}</script>
     {{ end }}
     {{ partial "page-end.html" . }}

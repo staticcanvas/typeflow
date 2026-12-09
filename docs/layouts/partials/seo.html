@@ -1,4 +1,4 @@
-{{- $version := site.Data.package.version | default site.Params.version -}}
+{{- $version := hugo.Data.package.version | default site.Params.version -}}
 {{- $is404 := eq .Kind "404" -}}
 {{- $pageTitle := cond .IsHome "TypeFlow — JavaScript Typewriter Animation Library" (printf "%s · TypeFlow" .Title) -}}
 {{- $description := .Description | default site.Params.description -}}
