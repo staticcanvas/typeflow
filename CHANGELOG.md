@@ -11,10 +11,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add statistical and numerical animations extension. ([8e2edc7](https://github.com/staticcanvas/typeflow/commit/8e2edc7f0883804263ea6610f8a98d0683327f26) — @sgkens)
+
+### Changed
+
+- Polish splash page guides, matrix cards, and anchor navigation. ([d997dba](https://github.com/staticcanvas/typeflow/commit/d997dba2087287d1b26917016ad5bae3ed551985) — @sgkens)
+- Document @staticcanvas/typeflow/stats and refine extensions guide. ([35d9a85](https://github.com/staticcanvas/typeflow/commit/35d9a85f2ca3ce2a7bf1b86f9b8f456b2f4e6581) — @sgkens)
+- Wire @staticcanvas/typeflow/stats into exports, build, and release validation. ([8ebbfe7](https://github.com/staticcanvas/typeflow/commit/8ebbfe74583ee89386009010e0fbd3855aed0edc) — @sgkens)
+
+### Fixed
+
+- Migrate deprecated site.Data to hugo.Data for Hugo v0.156+. ([bc7f4f5](https://github.com/staticcanvas/typeflow/commit/bc7f4f55597d010ed1576bb16f9a5e05a358d551) — @sgkens)
+
+<!-- rivet:changelog:end -->
+
+## [0.35.0-release]
+
+> 2026-12-04
+
+### Added
+
 - Replace search with Hawk and Pagefind. ([701caf2](https://github.com/staticcanvas/typeflow/commit/701caf2c196235e867cb50f509d433a627fd67ca) — @sgkens)
 
 ### Changed
 
+- Fix package-lock.json version mismatch. ([60922f0](https://github.com/staticcanvas/typeflow/commit/60922f06697d9eae05d4861566acc1265be9f7d0) — @sgkens)
+- Update package package-lock and jsr with new semver. ([8f454eb](https://github.com/staticcanvas/typeflow/commit/8f454eb6786eaec7a3121663c90c6ed3f3d41a39) — @sgkens)
+- Update release meta data. ([bf055c4](https://github.com/staticcanvas/typeflow/commit/bf055c493a844a738e86d87cffd06b4e1621263c) — @sgkens)
 - Migrate TypeFlow to GitHub and polish the docs. ([01035b1](https://github.com/staticcanvas/typeflow/commit/01035b14abfcbfbdea5ecbdfce83b367ee469df3) — @sgkens)
 - Update readme. ([94df645](https://github.com/staticcanvas/typeflow/commit/94df645c012ebaea29aa3c3b159774f28d3efda5) — @sgkens)
 - Removed token variable not needed and replaced token var expression. ([614eff5](https://github.com/staticcanvas/typeflow/commit/614eff53302e90f57ed32d9c3a9973481b580728) — @sgkens)
@@ -33,8 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preserve ul/ol/li in HTML mode. ([32bd3fb](https://github.com/staticcanvas/typeflow/commit/32bd3fbf917e6a10b3e022e99a264b25764a06ed) — @sgkens)
 - Harden 0.34.2 publication. ([2fca2f4](https://github.com/staticcanvas/typeflow/commit/2fca2f462487fbbae60dbcfe875aad271288f7ee) — @sgkens)
 - Enumerate GitLab package responses. ([1564657](https://github.com/staticcanvas/typeflow/commit/1564657a91a4d791936e1f9ddf93c452a301c644) — @sgkens)
-
-<!-- rivet:changelog:end -->
 
 ## [0.34.1-release]
 

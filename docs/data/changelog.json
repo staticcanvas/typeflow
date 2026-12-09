@@ -10,8 +10,50 @@
     {
       "version": "unreleased",
       "date": null,
+      "from": "v0.35.0-release",
+      "to": "d997dba2087287d1b26917016ad5bae3ed551985",
+      "entries": [
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "docs",
+          "breaking": false,
+          "text": "Migrate deprecated site.Data to hugo.Data for Hugo v0.156+.",
+          "commit": {
+            "short": "bc7f4f5",
+            "hash": "bc7f4f55597d010ed1576bb16f9a5e05a358d551",
+            "url": "https://github.com/staticcanvas/typeflow/commit/bc7f4f55597d010ed1576bb16f9a5e05a358d551"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Added",
+          "type": "feat",
+          "scope": "stats",
+          "breaking": false,
+          "text": "Add statistical and numerical animations extension.",
+          "commit": {
+            "short": "8e2edc7",
+            "hash": "8e2edc7f0883804263ea6610f8a98d0683327f26",
+            "url": "https://github.com/staticcanvas/typeflow/commit/8e2edc7f0883804263ea6610f8a98d0683327f26"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 5,
+      "excluded_non_version_bump": 3
+    },
+    {
+      "version": "0.35.0-release",
+      "date": "2026-12-04",
       "from": "v0.34.1-release",
-      "to": "01035b14abfcbfbdea5ecbdfce83b367ee469df3",
+      "to": "11577d3492480d1582d74289ef8323f96d372c5b",
       "entries": [
         {
           "category": "Added",
@@ -94,8 +136,8 @@
           }
         }
       ],
-      "included": 16,
-      "excluded_non_version_bump": 11
+      "included": 19,
+      "excluded_non_version_bump": 14
     },
     {
       "version": "0.34.1-release",
