@@ -11,8 +11,24 @@
       "version": "unreleased",
       "date": null,
       "from": "v0.35.0-release",
-      "to": "ad5ce524e73f361294423316c43bdfe01615d193",
+      "to": "8f1d4f922d3c3cbb7385c90efe801c3c6fb8c3ac",
       "entries": [
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "release",
+          "breaking": false,
+          "text": "Align package-lock.json root version and bundle banners to 0.36.0.",
+          "commit": {
+            "short": "3b88f14",
+            "hash": "3b88f148c5a7a54c00c452af53a82ce72f549932",
+            "url": "https://github.com/staticcanvas/typeflow/commit/3b88f148c5a7a54c00c452af53a82ce72f549932"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
         {
           "category": "Fixed",
           "type": "fix",
@@ -46,8 +62,8 @@
           }
         }
       ],
-      "included": 7,
-      "excluded_non_version_bump": 5
+      "included": 12,
+      "excluded_non_version_bump": 9
     },
     {
       "version": "0.35.0-release",
