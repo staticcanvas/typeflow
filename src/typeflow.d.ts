@@ -1,9 +1,13 @@
 /**
- * TypeFlow - TypeScript definitions
- * @version 2.3.0
- * @license MIT
+ * TypeFlow — Lightweight, zero-dependency typewriter and text animation engine.
+ *
+ * Supports character, word, scramble, fade-trail, spatial word-motion, morphing,
+ * streaming, and orchestrated sequences for plain text and sanitized HTML.
+ *
+ * @module
  */
 
+/** Configuration options for `TypeFlow.type()`, `erase()`, `morph()`, `stream()`, and `stagger()`. */
 export interface TypeFlowConfig {
   /** Ms per character/word. Default: 50 (type) / 25 (erase) */
   speed?: number;
@@ -134,17 +138,23 @@ export interface TypeFlowConfig {
    * original prefix and only erase what was typed after it. Default: true
    */
   preserveBaseline?: boolean;
+  /** Invoked when the animation starts. */
   onStart?: () => void;
+  /** Invoked with the final text when the animation finishes naturally. */
   onComplete?: (text: string) => void;
+  /** Invoked when the animation is stopped before completion. */
   onInterrupt?: () => void;
 }
 
+/** Settlement payload resolved by a `TypeFlowController` promise. */
 export interface TypeFlowResult {
   /** false if stop() was called before the animation finished. */
   completed: boolean;
+  /** Final rendered text content when settled. */
   text: string;
 }
 
+/** Handle returned by TypeFlow animation methods for cancellation and awaiting completion. */
 export interface TypeFlowController {
   /** Stop the animation immediately, leaving whatever has been typed/erased so far. */
   stop: () => void;
@@ -152,6 +162,7 @@ export interface TypeFlowController {
   promise: Promise<TypeFlowResult>;
 }
 
+/** Controller returned by `TypeFlow.stream()` for incremental token ingestion. */
 export interface TypeFlowStreamController {
   /** Pushes a new chunk / token into the sequential typing buffer. */
   push: (chunk: string) => void;
@@ -161,6 +172,7 @@ export interface TypeFlowStreamController {
   clear: () => void;
 }
 
+/** Discriminated step descriptor accepted by `TypeFlow.sequence()`. */
 export type TypeFlowStep =
   | { kind: 'type'; target?: HTMLElement | string; text: string; config?: TypeFlowConfig }
   | { kind: 'erase'; target?: HTMLElement | string; config?: TypeFlowConfig }
@@ -168,6 +180,7 @@ export type TypeFlowStep =
   | { kind: 'visible'; target?: HTMLElement | string; threshold?: number }
   | { kind: 'call'; fn: () => void | Promise<void> };
 
+/** Configuration options for `TypeFlow.sequence()`. */
 export interface TypeFlowSequenceConfig {
   /** Number of times to run the sequence. Use Infinity to loop forever. Default: 1 */
   repeat?: number;
@@ -179,17 +192,21 @@ export interface TypeFlowSequenceConfig {
   target?: HTMLElement | string;
 }
 
+/** Configuration options for `TypeFlow.rotate()`. */
 export interface TypeFlowRotateConfig {
+  /** Config applied to each typing step in the rotation. */
   typeConfig?: TypeFlowConfig;
+  /** Config applied to each erasing step in the rotation. */
   eraseConfig?: TypeFlowConfig;
   /** Ms to hold each word before erasing it. Default: 1200 */
   holdDuration?: number;
   /** Ms to wait between erasing one word and typing the next. Default: 200 */
   pauseBetween?: number;
-  /** Default: Infinity */
+  /** Number of full rotation cycles. Default: `Infinity`. */
   repeat?: number;
 }
 
+/** Core TypeFlow animation engine managing typing, erasing, morphing, streaming, and sequences. */
 export declare class TypeFlowEngine {
   /** Types text or sanitized HTML into target element. */
   type(target: HTMLElement | string, text: string, config?: TypeFlowConfig): TypeFlowController;
@@ -241,22 +258,35 @@ export declare class TypeFlowEngine {
   isTyping(target: HTMLElement | string): boolean;
 }
 
+/** Shared default `TypeFlowEngine` singleton instance. */
 export declare const TypeFlow: TypeFlowEngine;
+
+/** Default export aliasing the shared `TypeFlow` engine instance. */
 export default TypeFlow;
 
+/** Step builder helpers for constructing `TypeFlow.sequence()` step arrays. */
 export declare const seq: {
+  /** Creates a `'type'` sequence step. */
   type: (target?: HTMLElement | string, text?: string, config?: TypeFlowConfig) => TypeFlowStep;
+  /** Creates an `'erase'` sequence step. */
   erase: (target?: HTMLElement | string, config?: TypeFlowConfig) => TypeFlowStep;
+  /** Creates a `'pause'` sequence step lasting `duration` milliseconds. */
   pause: (duration: number) => TypeFlowStep;
+  /** Creates a `'visible'` step that waits until `target` intersects the viewport. */
   visible: (target?: HTMLElement | string, threshold?: number) => TypeFlowStep;
+  /** Creates a `'call'` step that executes an arbitrary sync or async callback. */
   call: (fn: () => void | Promise<void>) => TypeFlowStep;
 };
 
+/** Minimal React hook interface accepted by `createTypeFlowReact` and `createTypeFlowSequenceReact`. */
 export interface ReactLike {
+  /** React `useRef` hook. */
   useRef: <T>(initial: T | null) => { current: T | null };
+  /** React `useEffect` hook. */
   useEffect: (fn: () => void | (() => void), deps: unknown[]) => void;
 }
 
+/** Creates a `useTypeFlow(text, config)` React hook bound to the provided React module. */
 export declare function createTypeFlowReact(
   React: ReactLike
 ): <T extends HTMLElement = HTMLElement>(
@@ -264,16 +294,22 @@ export declare function createTypeFlowReact(
   config?: TypeFlowConfig
 ) => { current: T | null };
 
+/** Creates a `useTypeFlowSequence(buildSteps, deps)` React hook bound to the provided React module. */
 export declare function createTypeFlowSequenceReact(
   React: ReactLike
 ): (buildSteps: () => TypeFlowStep[], deps: unknown[]) => void;
 
+/** Minimal Vue 3 Composition API interface accepted by `createTypeFlowVue` and `createTypeFlowSequenceVue`. */
 export interface VueLike {
+  /** Vue `ref` helper. */
   ref: <T>(initial: T | null) => { value: T | null };
+  /** Vue `watch` helper. */
   watch: (source: unknown, cb: () => void, opts?: { immediate?: boolean }) => void;
+  /** Vue `onBeforeUnmount` lifecycle hook. */
   onBeforeUnmount: (cb: () => void) => void;
 }
 
+/** Creates a Vue 3 composable returning a template ref animated by TypeFlow. */
 export declare function createTypeFlowVue(
   Vue: VueLike
 ): <T extends HTMLElement = HTMLElement>(
@@ -281,10 +317,12 @@ export declare function createTypeFlowVue(
   config?: TypeFlowConfig
 ) => { value: T | null };
 
+/** Creates a Vue 3 composable that runs a TypeFlow sequence and cleans up on unmount. */
 export declare function createTypeFlowSequenceVue(
   Vue: VueLike
 ): (buildSteps: () => TypeFlowStep[]) => () => void;
 
+/** Creates a Svelte `use:typeflow` action for reactive text typing and cleanup. */
 export declare function createTypeFlowSvelte(): (
   node: HTMLElement,
   params: { text: string; config?: TypeFlowConfig } | string
@@ -293,12 +331,17 @@ export declare function createTypeFlowSvelte(): (
   destroy: () => void;
 };
 
+/** Minimal Solid.js reactivity interface accepted by `createTypeFlowSolid`. */
 export interface SolidLike {
+  /** Solid `createSignal` primitive. */
   createSignal: <T>(value: T) => [() => T, (v: T) => T];
+  /** Solid `createEffect` primitive. */
   createEffect: (fn: () => void) => void;
+  /** Solid `onCleanup` lifecycle hook. */
   onCleanup: (fn: () => void) => void;
 }
 
+/** Creates a Solid.js ref callback factory that animates an element with TypeFlow. */
 export declare function createTypeFlowSolid(
   Solid: SolidLike
 ): <T extends HTMLElement = HTMLElement>(
@@ -306,7 +349,9 @@ export declare function createTypeFlowSolid(
   config?: TypeFlowConfig
 ) => (element: T) => void;
 
+/** Minimal Alpine.js interface accepted by `createTypeFlowAlpine`. */
 export interface AlpineLike {
+  /** Registers a custom Alpine directive. */
   directive: (
     name: string,
     handler: (
@@ -321,8 +366,10 @@ export interface AlpineLike {
   ) => void;
 }
 
+/** Registers the `x-typeflow` directive on an Alpine.js instance. */
 export declare function createTypeFlowAlpine(Alpine: AlpineLike): void;
 
+/** Registers the `<type-flow>` Custom Element on the given `CustomElementRegistry`. */
 export declare function defineTypeFlowElement(
   customElementsRegistry?: CustomElementRegistry | null
 ): void;
